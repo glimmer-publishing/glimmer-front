@@ -26,8 +26,14 @@ export type KeyCrmOrder = {
   payments?: { status: string; amount: number; description?: string | null }[];
 };
 
-/* A KeyCRM API call with the key; throws on a non-2xx response. */
-const request = async <T>(path: string, init: RequestInit = {}) => {
+/**
+ * A KeyCRM API call with the key; throws on a non-2xx response, with the
+ * status on the error. The raw client the order entity's KeyCRM reads use.
+ */
+export const requestKeyCrm = async <T>(
+  path: string,
+  init: RequestInit = {}
+) => {
   const apiKey = serverEnv.crmApiKey;
   if (!apiKey) throw new Error("CRM_API_KEY is not configured");
 
@@ -42,8 +48,11 @@ const request = async <T>(path: string, init: RequestInit = {}) => {
   });
 
   if (!response.ok) {
-    throw new Error(
-      `KeyCRM ${init.method ?? "GET"} ${path} responded ${response.status}: ${await response.text()}`
+    throw Object.assign(
+      new Error(
+        `KeyCRM ${init.method ?? "GET"} ${path} responded ${response.status}: ${await response.text()}`
+      ),
+      { status: response.status }
     );
   }
 
@@ -61,7 +70,7 @@ export const createKeyCrmOrder = async (order: object): Promise<number> => {
     return id;
   }
 
-  const { id } = await request<{ id: number }>("/order", {
+  const { id } = await requestKeyCrm<{ id: number }>("/order", {
     method: "POST",
     body: JSON.stringify(order),
   });
@@ -78,7 +87,7 @@ export const getKeyCrmOrder = async (
     return null;
   }
 
-  return request<KeyCrmOrder>(
+  return requestKeyCrm<KeyCrmOrder>(
     `/order/${encodeURIComponent(id)}?include=payments`
   );
 };
@@ -95,7 +104,7 @@ export const addKeyCrmPayment = async (id: string, payment: KeyCrmPayment) => {
     return;
   }
 
-  await request(`/order/${encodeURIComponent(id)}/payment`, {
+  await requestKeyCrm(`/order/${encodeURIComponent(id)}/payment`, {
     method: "POST",
     body: JSON.stringify(payment),
   });

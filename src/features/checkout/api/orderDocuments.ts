@@ -7,8 +7,16 @@ import {
 import { toHryvnia } from "@/entities/cart/lib/money";
 import type { CartQuote, PricedLine } from "@/entities/cart/model/types";
 import type { MonopayBasketItem } from "@/shared/api/monopay/client";
+import { formatKeyCrmProductName } from "@/entities/order/lib/keycrmProductName";
+import {
+  KEYCRM_DELIVERY_SERVICE_IDS,
+  KEYCRM_SITE_SOURCE_ID,
+} from "@/entities/order/model/constants";
+import type { MirroredOrder } from "@/entities/order/model/types";
+import { toPaymentKey } from "@/shared/config/enumKeys";
 import { escapeHtml } from "@/shared/lib/text/html";
 import type { UtmData } from "@/entities/utm/model/types";
+import { normalizeEmail } from "@/shared/lib/text/normalizeEmail";
 import type { CheckoutValues } from "../model/schema";
 import type { OrderLine, OrderSummary } from "../model/types";
 
@@ -86,6 +94,7 @@ export const buildOrderSummary = (
  */
 export const buildKeyCrmOrder = (
   orderedAt: string,
+  sourceUuid: string,
   values: CheckoutValues,
   quote: CartQuote,
   utm: UtmData | undefined
@@ -99,8 +108,9 @@ export const buildKeyCrmOrder = (
     values.deliveryType !== DeliveryType.COURIER;
 
   return {
-    source_id: 1,
-    source_uuid: "",
+    source_id: KEYCRM_SITE_SOURCE_ID,
+    /* Our order row's id: matches the KeyCRM order back to it. */
+    source_uuid: sourceUuid,
     orderedAt,
     promocode: quote.promo?.code ?? null,
     buyer_comment: values.message,
@@ -110,8 +120,7 @@ export const buildKeyCrmOrder = (
       email: values.email,
     },
     shipping: {
-      delivery_service_id:
-        values.deliveryService === DeliveryService.NOVA_POSHTA ? 9 : 5,
+      delivery_service_id: KEYCRM_DELIVERY_SERVICE_IDS[values.deliveryService],
       shipping_service: values.deliveryService,
       shipping_address_city: values.city,
       shipping_secondary_line: values.address,
@@ -122,7 +131,7 @@ export const buildKeyCrmOrder = (
     products: quote.lines.map((line) => ({
       price: toHryvnia(line.unitPrice),
       quantity: line.quantity,
-      name: `'${line.title}' - ${line.author ?? ""}`,
+      name: formatKeyCrmProductName(line.title, line.author),
       sku: line.sku,
     })),
     ...(utm && { marketing: utm }),
@@ -135,6 +144,68 @@ export const buildKeyCrmOrder = (
         },
       ],
     }),
+  };
+};
+
+/**
+ * The order as our database keeps it for the customer's account: what
+ * KeyCRM receives plus what it never does (product ids, base prices, the
+ * Nova Poshta city Ref, the exact payment option). `userId` is set when the
+ * customer was signed in, so the order shows in their account even under
+ * another email.
+ */
+export const buildMirrorOrder = (
+  keycrmId: number,
+  values: CheckoutValues,
+  quote: CartQuote,
+  userId: string | null
+): MirroredOrder => {
+  const buyerName = `${values.name} ${values.surname}`;
+  const isCourier = values.deliveryType === DeliveryType.COURIER;
+  return {
+    keycrmId,
+    userId,
+    email: normalizeEmail(values.email),
+    phone: values.phone,
+    buyerName,
+    recipientName: buyerName,
+    recipientPhone: values.phone,
+    orderedAt: new Date(),
+    status: "accepted",
+    keycrmStatusId: null,
+    keycrmAsOf: null,
+    trackingCode: null,
+    shippingDate: null,
+    delivery: {
+      service: values.deliveryService,
+      type: values.deliveryType,
+      city: values.city,
+      cityRef:
+        values.deliveryService === DeliveryService.NOVA_POSHTA
+          ? values.cityRef
+          : "",
+      branchNumber: isCourier ? "" : values.branchNumber,
+      address: isCourier ? values.address : "",
+    },
+    payment: toPaymentKey(values.payment),
+    promocode: quote.promo?.code ?? null,
+    goodsTotal: quote.lines.reduce(
+      (sum, line) => sum + line.basePrice * line.quantity,
+      0
+    ),
+    total: quote.total,
+    source: "site",
+    lines: quote.lines.map((line) => ({
+      productId: line.id,
+      sku: line.sku,
+      title: line.title,
+      author: line.author ?? null,
+      quantity: line.quantity,
+      basePrice: line.basePrice,
+      unitPrice: line.unitPrice,
+      preOrderShippingDate:
+        line.status === "preOrder" ? (line.preOrderShippingDate ?? null) : null,
+    })),
   };
 };
 

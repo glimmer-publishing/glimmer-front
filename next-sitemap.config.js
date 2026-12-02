@@ -86,7 +86,22 @@ const sitemapConfig = {
   sitemapSize: 5000,
   priority: 0.7,
   generateIndexSitemap: false,
-  exclude: ["/api/*"],
+  /**
+   * Sign-in and account screens are noindex and personal: never listed.
+   * Keep in sync with ROUTES (src/shared/config/routes.ts).
+   */
+  exclude: [
+    "/api/*",
+    "/login",
+    "/login/*",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+    "/verify-email",
+    "/verify-email/*",
+    "/account",
+    "/account/*",
+  ],
   generateRobotsTxt: true,
   robotsTxtOptions: {
     // preview must never compete with it in search results.

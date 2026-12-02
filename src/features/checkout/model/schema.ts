@@ -5,17 +5,17 @@ import {
   PaymentOption,
 } from "@/shared/config/enums";
 import { MAX_PROMO_LENGTH } from "@/entities/cart/model/constants";
+import type { AccountProfile } from "@/entities/account/model/types";
 import {
-  checkoutPhoneRegex,
-  emailRegex,
-  nameRegex,
-} from "@/shared/lib/text/regex";
+  FIELD_ERRORS,
+  nameField,
+  phoneField,
+} from "@/shared/lib/form/contactFields";
+import { emailRegex } from "@/shared/lib/text/regex";
 import { paymentError } from "../lib/paymentRules";
 
 /* Field error messages shared by several fields. */
-const REQUIRED = "Дане поле є обов'язковим до заповнення";
-const NAME_LENGTH = "Повинно містити від 2 до 30 символів";
-const TOO_LONG = "Занадто довге значення";
+const { required: REQUIRED, tooLong: TOO_LONG } = FIELD_ERRORS;
 
 /* Whether a delivery type needs a branch or parcel locker number. */
 const needsBranch = (type: string) =>
@@ -26,30 +26,9 @@ const needsBranch = (type: string) =>
  * createOrder on the server, so both reject the same input.
  */
 export const checkoutSchema = yup.object({
-  name: yup
-    .string()
-    .trim()
-    .min(2, NAME_LENGTH)
-    .max(30, NAME_LENGTH)
-    .matches(nameRegex, "Допустимі літери та дефіс, апостроф, лапки")
-    .required(REQUIRED),
-  surname: yup
-    .string()
-    .trim()
-    .min(2, NAME_LENGTH)
-    .max(30, NAME_LENGTH)
-    .matches(nameRegex, "Допустимі літери та дефіс, апостроф, лапки")
-    .required(REQUIRED),
-  phone: yup
-    .string()
-    .trim()
-    .matches(checkoutPhoneRegex, "Вкажіть правильний номер телефону")
-    .test(
-      "sixth-char-zero",
-      "Після +38 має бути цифра 0",
-      (value) => !!value && value.length >= 6 && value[5] === "0"
-    )
-    .required(REQUIRED),
+  name: nameField({ required: true }),
+  surname: nameField({ required: true }),
+  phone: phoneField({ required: true }),
   email: yup
     .string()
     .trim()
@@ -65,6 +44,11 @@ export const checkoutSchema = yup.object({
     .oneOf(Object.values(DeliveryType), "Оберіть спосіб доставки")
     .required("Оберіть спосіб доставки"),
   city: yup.string().trim().max(150, TOO_LONG).required(REQUIRED),
+  /**
+   * Nova Poshta's Ref of the picked city; empty for Укрпошта. Not sent to
+   * KeyCRM: it lets a signed-in customer's saved city count as picked.
+   */
+  cityRef: yup.string().trim().max(64, TOO_LONG).default(""),
   branchNumber: yup
     .string()
     .trim()
@@ -101,17 +85,24 @@ export const checkoutSchema = yup.object({
 /* The checkout form's values, as the schema cleans them. */
 export type CheckoutValues = yup.InferType<typeof checkoutSchema>;
 
-/* The form's starting values. */
-export const initialCheckoutValues = (promocode: string | null) => ({
-  name: "",
-  surname: "",
-  phone: "",
-  email: "",
-  deliveryService: DeliveryService.NOVA_POSHTA,
-  deliveryType: DeliveryType.BRANCH,
-  city: "",
-  branchNumber: "",
-  address: "",
+/**
+ * The form's starting values: empty, or a signed-in customer's saved
+ * details and account email.
+ */
+export const initialCheckoutValues = (
+  promocode: string | null,
+  profile?: AccountProfile | null
+) => ({
+  name: profile?.name ?? "",
+  surname: profile?.surname ?? "",
+  phone: profile?.phone ?? "",
+  email: profile?.email ?? "",
+  deliveryService: profile?.deliveryService || DeliveryService.NOVA_POSHTA,
+  deliveryType: profile?.deliveryType || DeliveryType.BRANCH,
+  city: profile?.city ?? "",
+  cityRef: profile?.cityRef ?? "",
+  branchNumber: profile?.branchNumber ?? "",
+  address: profile?.address ?? "",
   payment: PaymentOption.CARD,
   message: "",
   promocode: promocode ?? "",

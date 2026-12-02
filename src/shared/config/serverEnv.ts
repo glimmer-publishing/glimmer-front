@@ -5,7 +5,7 @@ import "server-only";
  * from a client component fails the build (server-only), so no secret can
  * reach the browser. A missing value is undefined: each integration decides
  * whether that disables it (Telegram, Resend) or is an error (KeyCRM,
- * MonoPay). CRM_API_KEY and every MONOPAY_* value are Production-scoped in
+ * MonoPay). The ones scripts/check-env.mjs requires fail the build instead. CRM_API_KEY and every MONOPAY_* value are Production-scoped in
  * Vercel on purpose; see CLAUDE.md.
  */
 export const serverEnv = {
@@ -42,4 +42,21 @@ export const serverEnv = {
   sanityRevalidateSecret: process.env.SANITY_REVALIDATE_SECRET,
   /* Vercel Cron's bearer token for GET /api/revalidate. */
   cronSecret: process.env.CRON_SECRET,
+  /**
+   * Neon Postgres (pooled URL): accounts, saved checkout details and the
+   * order mirror. Production uses the `main` branch, preview and local dev
+   * the `preview` branch. Required: scripts/check-env.mjs fails the build
+   * without it, so it is read as always set.
+   */
+  databaseUrl: process.env.DATABASE_URL as string,
+  /* Better Auth: signs session cookies and tokens. Differs per environment. Required. */
+  betterAuthSecret: process.env.BETTER_AUTH_SECRET as string,
+  /* Better Auth: the canonical origin its links and cookies use. Required. */
+  betterAuthUrl: process.env.BETTER_AUTH_URL as string,
+  /**
+   * Shared secret of the KeyCRM status webhook (POST /api/keycrm/webhook).
+   * Production only, where the build requires it: preview is not connected
+   * to KeyCRM.
+   */
+  keycrmWebhookSecret: process.env.KEYCRM_WEBHOOK_SECRET,
 } as const;

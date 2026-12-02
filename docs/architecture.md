@@ -146,6 +146,112 @@ review one reads the product in `api/` and formats it with
 (`callbackSchema`, `writeReviewSchema`), and the form values are their
 `yup.InferType`.
 
+## Services and repositories (api/)
+
+Added 2026-12-02 (task 017). It applies to `entities/account`,
+`entities/order`, `entities/delivery`, `features/auth` and
+`features/account-settings`. **TODO:** move the older slices to it as well;
+until then they keep one `api/queries.ts` and reads that call Sanity
+directly.
+
+```
+<slice>/api/
+  db/ sanity/ keycrm/ http/ email/ betterAuth/   repositories: one call per file
+  getCustomerOrders.ts  saveProfile.ts …         services: one action per file
+```
+
+- **Repositories** live in `api/<source>/<name>.ts`, with one call to one
+  system per file.
+  - **Names** say what the call does to that source: `select…`, `insert…`,
+    `upsert…` or `delete…` for the database; `fetch…` for Sanity, KeyCRM or
+    one of our routes; `request…` for a Better Auth browser call;
+    `send…Letter` for email.
+  - **Imports:** only the raw client from `shared/api/<source>`, the types,
+    and same-folder helpers.
+  - **Mapping:** the mapper from a raw row or result to a domain type lives
+    in the same file, or in a helper in the same folder (`api/db/toStoredOrder.ts`).
+    Raw rows never leave `api/<source>/`.
+  - **No business rules:** no status guessing, no logging, no
+    production gate.
+- **Services** live at the root of `api/` and do one business action per
+  file (`getCustomerOrders`, `applyKeyCrmStatusChange`, `saveProfile`).
+  - A service may be a one-line pass-through or real orchestration.
+  - It may call other services in its slice, or services from lower layers.
+  - Server-only services start with `import "server-only"`. Server actions
+    (`"use server"`) and browser services (`"use client"`) are services too.
+- **The rule:** code outside a slice's `api/` imports only services. That
+  covers UI, hooks, views, route handlers and other slices. `npm run lint`
+  enforces it with the `repositoryImports` pattern in `eslint.config.mjs`.
+- **Raw clients:** `shared/api/*` holds raw clients only (the Sanity client,
+  `db`, `requestKeyCrm`, `authClient`, `sendActionEmail`).
+- **Schema:** `shared/api/db/schema.ts` stays one file, because drizzle-kit
+  needs it.
+
+## Accounts
+
+Added 2026-12-01 (task 017). Email and password accounts with Better Auth,
+over Neon Postgres through Drizzle (`drizzle-orm/neon-http`).
+
+- **Database:** `shared/api/db/schema.ts` (Better Auth's tables, then
+  `customer_profile`, `customer_order`, `customer_order_line`), migrations in
+  `drizzle/` (`npm run db:generate`, applied per Neon branch by the human
+  with `npm run db:migrate:preview`, then `db:migrate:production`). The
+  schema file is not server-only: drizzle-kit reads it.
+- **Slices:**
+  - `entities/account`: the Better Auth instance (`api/betterAuth/auth.ts`,
+    reached through services such as `getCurrentAccount`, `requireAccount`
+    and `authRouteHandlers`), the saved checkout details
+    (`getAccountProfile`, `saveAccountProfile`, `seedAccountProfile`), the
+    auth letters (`api/email/`), the browser's session reads and the
+    signed-in hint store. Route: `app/api/auth/[...all]`.
+  - `entities/order`: the order mirror (`api/db/`), the KeyCRM reads
+    (`api/keycrm/`), the catalog lookup (`api/sanity/fetchOrderProducts.ts`),
+    the KeyCRM mapping (`lib/keycrmOrder.ts`), webhook parsing and the
+    display rules (`lib/orders.ts`, `lib/toCustomerOrder.ts`). Checkout
+    depends on it for a guest order too (`saveCheckoutOrder`), never on
+    `entities/account` for that.
+  - `entities/delivery`: the delivery value type, Nova Poshta lookups and
+    their hooks. `features/pick-delivery` is the picker UI (`PickDelivery`),
+    passed as a slot into the checkout form and the profile form.
+  - `features/auth`: every auth action as a service over a Better Auth
+    browser call in `api/http/` (`signIn`, `signUp`, `signOut`,
+    `setNewPassword`, …), sign-out (`AuthSignOut`, the account shell's slot),
+    the signed-in hint (set with the store's `setSignedIn` after a
+    password sign-in, a confirmed email, or before the Google redirect), and
+    `api/completeEmailVerification.ts`, which composes the order and account
+    entities after a confirmed email.
+  - `features/account-settings`: profile save and `deleteAccount` (which
+    deletes the account, then its order copies), both server actions.
+- **Entities never import each other's values,** so work that needs two of
+  them happens in a feature or route:
+  - the confirmation link's callback is `app/api/account/verified`, which
+    runs `completeEmailVerification` (sync the email's orders from KeyCRM,
+    seed the saved details) and goes on to `/verify-email/confirmed`;
+  - deletion is `deleteAccount`, not a Better Auth hook.
+- **Required variables:** `scripts/check-env.mjs` (`prebuild`) fails the
+  build without them, so the code has no "accounts off" branch.
+- **Caching rule:** only `/account/*`, route handlers and server actions
+  read the session. Everything else gets it in the browser through
+  `entities/account/hooks/useAccountSession`, which asks nothing until this
+  browser has signed in once (the `glimmer-signed-in` hint). Never read the
+  session in the root layout or a shared page.
+- **Browser account reads need no manual cache work.** The session check
+  is keyed on the hint and dropped once unread; the profile is not cached.
+  Signing in or out is only `setSignedIn` on the hint store.
+- **Orders** come from our mirror, never live from KeyCRM. Three paths write
+  it:
+  - checkout (`createOrder` → `saveCheckoutOrder`);
+  - KeyCRM's status automation, calling `POST /api/keycrm/webhook` with
+    the status, ТТН and shipping date in its body
+    (`applyKeyCrmStatusChange`). It reads the order from KeyCRM only when
+    we have no row for it. `keycrm_as_of` makes a late retry a no-op;
+  - the sync when an email is confirmed (`linkOrdersByEmail`), which pulls
+    that email's whole history from KeyCRM. There is no bulk backfill.
+
+  All three share `entities/order/lib/keycrmOrder.ts` and the
+  `entities/order/api/db/` repositories. An account sees the orders whose
+  `user_id` is its own or whose email is its verified email.
+
 ## Composition
 
 **Slots over imports.** A block leaves slots and a higher layer fills them,

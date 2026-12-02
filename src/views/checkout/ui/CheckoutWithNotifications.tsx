@@ -4,6 +4,7 @@ import { useState } from "react";
 import Backdrop from "@/shared/ui/backdrop/Backdrop";
 import NotificationPopUp from "@/shared/ui/notification-pop-up/NotificationPopUp";
 import CheckoutForm from "@/features/checkout/ui/CheckoutForm";
+import PickDelivery from "@/features/pick-delivery/ui/PickDelivery";
 import type { CheckoutNotice } from "@/features/checkout/model/types";
 import CartList from "@/widgets/cart/ui/CartList";
 import CartTotal from "@/widgets/cart/ui/CartTotal";
@@ -54,6 +55,7 @@ export default function CheckoutWithNotifications() {
             className="max-h-[201px] lg:max-h-[234px]"
           />
         }
+        deliveryFields={<PickDelivery />}
         renderTotal={(submit) => (
           <CartTotal variant="checkout" action={submit} />
         )}

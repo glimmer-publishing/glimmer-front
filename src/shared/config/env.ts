@@ -16,7 +16,8 @@ export const publicEnv = {
 
 /**
  * Environment detection for the preview/production split. next-sitemap
- * .config.js repeats this check: keep the two in sync.
+ * .config.js and scripts/check-env.mjs repeat this check: keep the three in
+ * sync.
  *
  * Vercel sets VERCEL_ENV automatically on every deployment ("production",
  * "preview" or "development"), so production never depends on a variable

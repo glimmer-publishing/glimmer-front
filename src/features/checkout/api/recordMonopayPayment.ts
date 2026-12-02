@@ -2,13 +2,11 @@ import "server-only";
 import { toHryvnia, toKopecks } from "@/entities/cart/lib/money";
 import { isProduction } from "@/shared/config/env";
 import { addKeyCrmPayment, getKeyCrmOrder } from "@/shared/api/keycrm/client";
+import { KEYCRM_MONOPAY_METHOD_ID } from "@/entities/order/model/constants";
 import { notifyTelegram } from "@/shared/api/telegram/client";
 import { getKyivDateTime } from "@/shared/lib/date/getKyivDate";
 import type { MonopayPayment } from "../model/types";
 import { paymentMessages } from "./orderDocuments";
-
-/* KeyCRM's id of the MonoPay payment method. */
-const KEYCRM_MONOPAY_METHOD_ID = 6;
 
 /**
  * Callbacks for the same order are handled one after another on this

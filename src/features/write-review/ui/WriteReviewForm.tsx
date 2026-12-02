@@ -9,6 +9,7 @@ import FormInput from "@/shared/ui/form/FormInput";
 import MainButton from "@/shared/ui/main-button/MainButton";
 import RatingField from "@/shared/ui/rating-field/RatingField";
 import { Product } from "@/entities/product/model/product";
+import { useAccountSession } from "@/entities/account/hooks/useAccountSession";
 
 type WriteReviewFormProps = {
   /* Records whether the last submit failed. */
@@ -27,7 +28,8 @@ type WriteReviewFormProps = {
 
 /**
  * Name, email, rating and text, sent with the book's id to the operations
- * group through POST /api/telegram.
+ * group through POST /api/telegram. Name and email start filled in for a
+ * signed-in customer.
  */
 export default function WriteReviewForm({
   setIsError,
@@ -37,10 +39,12 @@ export default function WriteReviewForm({
   className = "",
 }: WriteReviewFormProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const { user } = useAccountSession();
 
+  /* A signed-in customer's name and email are filled in, still editable. */
   const initialValues = {
-    name: "",
-    email: "",
+    name: user?.name ?? "",
+    email: user?.email ?? "",
     rating: 0,
     message: "",
   };
@@ -73,6 +77,7 @@ export default function WriteReviewForm({
       initialValues={initialValues}
       onSubmit={submitForm}
       validationSchema={writeReviewSchema}
+      enableReinitialize
     >
       {({ errors, touched, dirty, isValid }) => (
         <Form className={`${className}`}>

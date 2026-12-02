@@ -1,6 +1,7 @@
 "use client";
 import { ReactNode } from "react";
 import { Form, Formik } from "formik";
+import { useFetchAccountProfile } from "@/entities/account/hooks/useFetchAccountProfile";
 import { useFetchCartQuote } from "@/entities/cart/hooks/useFetchCartQuote";
 import { useQuotePricesChanged } from "../hooks/useQuotePricesChanged";
 import { useSubmitOrder } from "../hooks/useSubmitOrder";
@@ -18,6 +19,8 @@ type CheckoutFormProps = {
   onNotice: (notice: CheckoutNotice) => void;
   /* The cart's lines, shown under "Інформація про замовлення". */
   cartList: ReactNode;
+  /* The delivery fields (features/pick-delivery), under "Доставка". */
+  deliveryFields: ReactNode;
   /* The cart's totals, with the form's submit button as their action. */
   renderTotal: (submit: ReactNode) => ReactNode;
 };
@@ -27,12 +30,14 @@ type CheckoutFormProps = {
  * the server's quote; submitting calls createOrder (useSubmitOrder), which
  * re-validates and re-prices everything before anything is created or
  * charged. The cart may first be drawn from its snapshot; if the server's
- * prices then differ, the totals say so. Renders nothing until the cart is
- * read from localStorage.
+ * prices then differ, the totals say so. A signed-in customer's saved
+ * details fill the form. Renders nothing until the cart is read from
+ * localStorage and, for a signed-in customer, the details have arrived.
  */
 export default function CheckoutForm({
   onNotice,
   cartList,
+  deliveryFields,
   renderTotal,
 }: CheckoutFormProps) {
   const { quote, items, promoCode, hydrated, isFetching, isPlaceholderData } =
@@ -46,17 +51,18 @@ export default function CheckoutForm({
     isPlaceholderData,
     promoCode
   );
+  const { profile, isLoading: isProfileLoading } = useFetchAccountProfile();
 
-  if (!hydrated) return null;
+  if (!hydrated || isProfileLoading) return null;
 
   return (
     <Formik<CheckoutValues>
-      initialValues={initialCheckoutValues(promoCode)}
+      initialValues={initialCheckoutValues(promoCode, profile)}
       onSubmit={submitOrder}
       validationSchema={checkoutSchema}
     >
       <Form className="relative flex flex-col md:flex-row md:gap-8 w-full">
-        <CheckoutCustomerColumn quote={quote} />
+        <CheckoutCustomerColumn quote={quote} deliveryFields={deliveryFields} />
         <CheckoutOrderColumn
           quote={quote}
           isQuoteStale={isFetching || isPlaceholderData}

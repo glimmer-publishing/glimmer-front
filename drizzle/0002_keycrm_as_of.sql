@@ -1,0 +1,1 @@
+ALTER TABLE "customer_order" ADD COLUMN "keycrm_as_of" timestamp with time zone;

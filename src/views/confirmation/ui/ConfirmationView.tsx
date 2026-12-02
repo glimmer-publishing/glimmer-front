@@ -11,6 +11,7 @@ import MainButton from "@/shared/ui/main-button/MainButton";
 import MarqueeLine from "@/shared/ui/marquee-line/MarqueeLine";
 import TelegramCTA from "@/widgets/telegram-cta/ui/TelegramCTA";
 import { downloadReceiptPdf } from "../lib/downloadReceiptPdf";
+import ConfirmationAccountOffer from "./ConfirmationAccountOffer";
 import * as motion from "motion/react-client";
 import { fadeInAnimation } from "@/shared/lib/animation/animationVariants";
 import { trackPurchaseOnce } from "@/shared/lib/analytics/ecommerceTracking";
@@ -154,6 +155,7 @@ function Confirmation() {
               </MainButton>
             </Link>
           </div>
+          <ConfirmationAccountOffer email={order.email} />
         </motion.div>
       </Container>
     </section>

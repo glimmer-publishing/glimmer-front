@@ -1,5 +1,6 @@
 "use client";
 
+import { ROUTES } from "@/shared/config/routes";
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import IconButton from "@/shared/ui/icon-button/IconButton";
@@ -8,6 +9,7 @@ import CrossIcon from "@/shared/ui/icons/CrossIcon";
 import Link from "next/link";
 import { navList } from "./HeaderNavMenu";
 import { CatalogItem } from "../model/catalogItem";
+import { useAccountSession } from "@/entities/account/hooks/useAccountSession";
 import {
   burgerMenuVariants,
   burgerListVariants,
@@ -26,7 +28,8 @@ type HeaderBurgerMenuContentProps = {
 type MenuLevel = "main" | "catalog";
 
 /**
- * The mobile menu panel: catalog, info pages, contacts and socials.
+ * The mobile menu panel: sign-in or the account, favorites, catalog, info
+ * pages, contacts and socials.
  */
 export default function HeaderBurgerMenuContent({
   catalogList,
@@ -34,6 +37,7 @@ export default function HeaderBurgerMenuContent({
   onClose,
 }: HeaderBurgerMenuContentProps) {
   const [menuLevel, setMenuLevel] = useState<MenuLevel>("main");
+  const { isSignedIn } = useAccountSession();
   const [showList, setShowList] = useState(false);
 
   useEffect(() => {
@@ -88,6 +92,24 @@ export default function HeaderBurgerMenuContent({
                 exit="exit"
                 className="flex flex-col gap-10 pt-10"
               >
+                <li>
+                  <Link
+                    onClick={onClose}
+                    href={isSignedIn ? ROUTES.accountOrders : ROUTES.signIn}
+                    className="block text-[18px] font-light leading-[120%] active:text-main focus-visible:text-main transition duration-300 ease-in-out"
+                  >
+                    {isSignedIn ? "Особистий кабінет" : "Увійти / Реєстрація"}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    onClick={onClose}
+                    href="/favorites"
+                    className="block text-[18px] font-light leading-[120%] active:text-main focus-visible:text-main transition duration-300 ease-in-out"
+                  >
+                    Обрані товари
+                  </Link>
+                </li>
                 <li>
                   <button
                     type="button"

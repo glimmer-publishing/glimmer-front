@@ -15,6 +15,21 @@ const compat = new FlatCompat({
  * barrels. See docs/architecture.md.
  */
 const LAYERS = ["app", "views", "widgets", "features", "entities", "shared"];
+
+/**
+ * A slice's api/ holds services at its root and repositories in one folder
+ * per source (api/db/, api/sanity/, api/keycrm/, api/http/, ...). Only that
+ * api/ folder may reach its repositories: everything else (UI, hooks,
+ * views, route handlers, other slices) imports services. Inside api/ a
+ * repository is imported relatively ("./db/…", "../db/…"), which these
+ * patterns never match. shared/api/ holds raw clients, not repositories, so
+ * it stays importable.
+ */
+const repositoryImports = {
+  group: ["**/api/*/*", "!@/shared/api/**"],
+  message:
+    "Import a service (a file at the root of a slice's api/), never a repository under api/<source>/.",
+};
 const SLICED_LAYERS = ["views", "widgets", "features", "entities"];
 
 /**
@@ -49,6 +64,7 @@ const layerRules = (layer) => {
               }; use relative imports inside a slice.`,
               allowTypeImports: layer === "entities",
             })),
+            repositoryImports,
             {
               group: ["@/components", "@/components/*"],
               message:
@@ -84,9 +100,22 @@ const entitiesHaveNoUi = {
   },
 };
 
+/* Route handlers and pages are adapters: services only, like any caller. */
+const appUsesServices = {
+  files: ["src/app/**/*.{ts,tsx}"],
+  rules: {
+    "no-restricted-imports": "off",
+    "@typescript-eslint/no-restricted-imports": [
+      "error",
+      { patterns: [repositoryImports] },
+    ],
+  },
+};
+
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   ...SLICED_LAYERS.concat("shared").map(layerRules),
+  appUsesServices,
   entitiesHaveNoUi,
 ];
 

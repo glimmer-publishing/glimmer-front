@@ -10,6 +10,7 @@ import SearchProducts from "@/features/search-products/ui/SearchProducts";
 import HeaderNavMenu from "./HeaderNavMenu";
 import type { MenuCategory } from "@/entities/category/model/types";
 import HeaderBurgerMenu from "./HeaderBurgerMenu";
+import HeaderAccount from "./HeaderAccount";
 import {
   headerVariants,
   fadeInAnimation,
@@ -23,9 +24,10 @@ type HeaderProps = {
 };
 
 /**
- * The site header: logo, navigation with the catalog menu, search,
- * favorites, the cart slot and the burger menu on mobile. Only the logo is
- * rendered before hydration.
+ * The site header: logo, navigation with the catalog menu, search, the
+ * account button, favorites, the cart slot and the burger menu on mobile.
+ * Below lg favorites move into the burger menu to leave room. Only the logo
+ * is rendered before hydration.
  */
 export default function Header({ categories, cart }: HeaderProps) {
   const [isOpenCatalogMenu, setIsOpenCatalogMenu] = useState(false);
@@ -66,7 +68,7 @@ export default function Header({ categories, cart }: HeaderProps) {
       variants={headerVariants}
       className="fixed z-30 top-0 left-0 w-dvw py-6 bg-black"
     >
-      <Container className="relative flex items-center justify-between">
+      <Container className="relative flex items-center justify-between gap-8">
         <motion.div
           initial="hidden"
           whileInView="visible"
@@ -78,15 +80,17 @@ export default function Header({ categories, cart }: HeaderProps) {
             <LogoIcon className="text-white xl:group-hover:text-main group-focus-visible:text-main group-active:text-main transition duration-300 ease-in-out" />
           </Link>
         </motion.div>
-        <div className="flex items-center gap-[72px]">
+        <div className="flex items-center gap-10 xl:gap-[72px]">
           <HeaderNavMenu
             categories={categories}
             isOpenCatalogMenu={isOpenCatalogMenu}
             setIsOpenCatalogMenu={setIsOpenCatalogMenu}
           />
           <div className="flex items-center gap-[22px]">
+            <HeaderAccount placement="start" />
             <SearchProducts isOpen={isOpenSearch} setIsOpen={setIsOpenSearch} />
-            <Link href="/favorites" className="group">
+            {/* Below lg favorites are in the burger menu. */}
+            <Link href="/favorites" className="group hidden lg:block">
               <HeartIcon className="text-white xl:group-hover:text-main group-focus-visible:text-main group-active:text-main transition duration-300 ease-in-out" />
             </Link>
             {/* Opening the cart closes the header's own menus. */}
@@ -99,6 +103,8 @@ export default function Header({ categories, cart }: HeaderProps) {
             >
               {cart}
             </div>
+            {/* Last on desktop, where the burger is hidden. */}
+            <HeaderAccount placement="end" />
             <HeaderBurgerMenu
               categories={categories}
               isOpenBurgerMenu={isOpenBurgerMenu}

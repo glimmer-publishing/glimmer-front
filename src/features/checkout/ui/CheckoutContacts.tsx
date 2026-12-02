@@ -1,7 +1,6 @@
 import FormInput from "@/shared/ui/form/FormInput";
 import { useFormikContext } from "formik";
-import MaskedInput from "react-text-mask";
-import { phoneMask } from "@/shared/lib/text/regex";
+import { PHONE_FORMAT } from "@/shared/lib/text/regex";
 
 /* The contact fields, as Formik holds them. */
 type Values = {
@@ -37,8 +36,7 @@ export default function CheckoutContacts() {
         isRequired
         errors={errors}
         touched={touched}
-        as={MaskedInput}
-        mask={phoneMask}
+        format={PHONE_FORMAT}
       />
       <FormInput
         fieldName="email"

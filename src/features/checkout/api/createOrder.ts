@@ -1,6 +1,10 @@
 "use server";
+import { after } from "next/server";
 import { ValidationError } from "yup";
 import { isOnlinePayment, PaymentOption } from "@/shared/config/enums";
+import { getCurrentAccount } from "@/entities/account/api/getCurrentAccount";
+import { saveAccountProfile } from "@/entities/account/api/saveAccountProfile";
+import { saveCheckoutOrder } from "@/entities/order/api/saveCheckoutOrder";
 import { quoteCart } from "@/entities/cart/api/quoteCart";
 import { normalizeCartItems } from "@/entities/cart/lib/pricing";
 import type { CartQuote } from "@/entities/cart/model/types";
@@ -18,6 +22,7 @@ import type {
 } from "../model/types";
 import {
   buildKeyCrmOrder,
+  buildMirrorOrder,
   buildMonopayBasket,
   buildOrderSummary,
   buildTelegramOrderMessage,
@@ -116,6 +121,68 @@ const createInvoice = (
     basket: buildMonopayBasket(quote),
   });
 
+/* How long checkout waits to learn who is signed in before going on. */
+const SESSION_READ_TIMEOUT_MS = 2000;
+
+/**
+ * The signed-in account placing the order, or null. Never throws and never
+ * holds the order up: a slow or failing database counts as a guest.
+ */
+const signedInUserId = async () => {
+  const read = getCurrentAccount()
+    .then((account) => (account.state === "signedIn" ? account.user.id : null))
+    .catch((error) => {
+      console.error("Reading the session at checkout failed:", error);
+      return null;
+    });
+  const timeout = new Promise<null>((resolve) =>
+    setTimeout(() => resolve(null), SESSION_READ_TIMEOUT_MS)
+  );
+  return Promise.race([read, timeout]);
+};
+
+/**
+ * Keeps the order for the customer's account, and for a signed-in customer
+ * saves what they used as their details for next time. Neither may fail the
+ * order: a failure is logged and operations are told.
+ */
+const recordForAccount = async (
+  id: string,
+  orderNumber: string,
+  values: CheckoutValues,
+  quote: CartQuote,
+  userId: string | null
+) => {
+  try {
+    await saveCheckoutOrder(
+      id,
+      buildMirrorOrder(Number(orderNumber), values, quote, userId)
+    );
+  } catch (error) {
+    console.error(`Saving order ${orderNumber} for the account failed:`, error);
+    await notifyTelegram(
+      `⚠️ Замовлення #${orderNumber} створене, але не збережене для кабінету клієнта. Воно з'явиться після наступної зміни статусу в KeyCRM.`
+    );
+  }
+
+  if (!userId) return;
+  try {
+    await saveAccountProfile(userId, {
+      name: values.name,
+      surname: values.surname,
+      phone: values.phone,
+      deliveryService: values.deliveryService,
+      deliveryType: values.deliveryType,
+      city: values.city,
+      cityRef: values.cityRef,
+      branchNumber: values.branchNumber,
+      address: values.address,
+    });
+  } catch (error) {
+    console.error(`Saving checkout details of ${userId} failed:`, error);
+  }
+};
+
 /**
  * Places an order. The browser sends only the cart's ids and quantities, the
  * form fields and the total it showed; everything else is derived here, and
@@ -126,7 +193,9 @@ const createInvoice = (
  * 2. Validate the form with the browser's schema.
  * 3. Re-price the cart from Sanity, past the API CDN.
  * 4. Check the quote: promo code, unchanged total, payment rules.
- * 5. Create the KeyCRM order; its id is the order number.
+ * 5. Create the KeyCRM order; its id is the order number. After the
+ *    response, keep our copy for the customer's account, and a signed-in
+ *    customer's details.
  * 6. For online payment, create the MonoPay invoice.
  * 7. Notify operations in Telegram and email the customer.
  */
@@ -161,10 +230,13 @@ export async function createOrder(
 
   /* 5. KeyCRM order. From here on the order exists. */
   const { date, time } = getKyivDateTime();
+  const orderId = crypto.randomUUID();
+  const userId = await signedInUserId();
   let orderNumber: string;
   try {
     const crmOrder = buildKeyCrmOrder(
       `${date} ${time}`,
+      orderId,
       values,
       quote,
       sanitizeUtm(input.utm)
@@ -174,6 +246,15 @@ export async function createOrder(
     console.error("KeyCRM order failed:", error);
     return { status: "error" };
   }
+
+  /**
+   * After the response: the customer's order and payment never wait on our
+   * database, and a database outage cannot fail an order KeyCRM already has.
+   */
+  const placedOrderNumber = orderNumber;
+  after(() =>
+    recordForAccount(orderId, placedOrderNumber, values, quote, userId)
+  );
 
   const order: OrderSummary = buildOrderSummary(
     orderNumber,

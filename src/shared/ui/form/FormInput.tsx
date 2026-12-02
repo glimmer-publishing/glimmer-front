@@ -7,7 +7,7 @@ import {
   FormikTouched,
   useFormikContext,
 } from "formik";
-import MaskedInput from "react-text-mask";
+import { PatternFormat } from "react-number-format";
 import { useId } from "react";
 import LoaderIcon from "@/shared/ui/icons/LoaderIcon";
 import clsx from "clsx";
@@ -29,14 +29,18 @@ type FormInputProps = {
   touched: FormikTouched<Values>;
   /* Marks the label with an asterisk. */
   isRequired?: boolean;
-  /* "textarea", or MaskedInput for a masked field. */
-  as?: string | typeof MaskedInput;
+  /* "textarea" for a multi-line field. */
+  as?: "textarea";
   /* Extra classes for the label wrapper. */
   labelClassName?: string;
   /* Extra classes for the field itself. */
   fieldClassName?: string;
-  /* react-text-mask mask, with as={MaskedInput}. */
-  mask?: string | RegExp | (string | RegExp)[];
+  /**
+   * A react-number-format pattern (# = one digit, e.g. PHONE_FORMAT): the
+   * field then formats as the customer types, with _ for digits still to
+   * come.
+   */
+  format?: string;
   /* Replaces Formik's change handler; the caller must set the value. */
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   /* Called when the field gains focus. */
@@ -50,13 +54,6 @@ type FormInputProps = {
   /* Font size classes of the field. */
   fieldFontSize?: string;
 };
-
-/* Base classes of the label, field and error; the props add to them. */
-const labelStyles = "relative flex flex-col w-full";
-const fieldStyles =
-  "relative w-full px-4 py-2 text-dark bg-white placeholder-transparent border-2 rounded-full outline-none resize-none transition duration-300 ease-out";
-const errorStyles =
-  "absolute bottom-[-11px] left-2 text-[9px] font-normal leading-none text-red-500";
 
 /**
  * A Formik text field (input, textarea or masked input) with a floating label,
@@ -72,7 +69,7 @@ export default function FormInput({
   labelClassName = "",
   fieldClassName = "",
   fieldFontSize = "",
-  mask = "",
+  format,
   onChange,
   onFocus,
   onBlur,
@@ -87,12 +84,14 @@ export default function FormInput({
   const inputId = useId();
 
   return (
-    <label htmlFor={inputId} className={`${labelStyles} ${labelClassName}`}>
+    <label
+      htmlFor={inputId}
+      className={`relative flex flex-col w-full ${labelClassName}`}
+    >
       <div className="relative w-full">
         <Field
           id={inputId}
-          as={as}
-          mask={mask}
+          {...(format ? { as: PatternFormat, format, mask: "_" } : { as })}
           name={fieldName}
           type={inputType}
           autoComplete="on"
@@ -101,9 +100,8 @@ export default function FormInput({
           onBlur={onBlur || handleBlur}
           className={twMerge(
             clsx(
-              `${fieldStyles}  ${
-                isError && isTouched ? "border-red-500" : "border-gray"
-              }`,
+              "relative w-full px-4 py-2 text-dark bg-white placeholder-transparent border-2 rounded-full outline-none resize-none transition duration-300 ease-out",
+              isError && isTouched ? "border-red-500" : "border-gray",
               fieldClassName,
               fieldFontSize
             )
@@ -126,7 +124,11 @@ export default function FormInput({
         </span>
       </div>
 
-      <ErrorMessage name={fieldName} component="p" className={errorStyles} />
+      <ErrorMessage
+        name={fieldName}
+        component="p"
+        className="absolute bottom-[-11px] left-2 text-[9px] font-normal leading-none text-red-500"
+      />
     </label>
   );
 }
