@@ -14,15 +14,8 @@ export const serverEnv = {
   crmApiKey: process.env.CRM_API_KEY,
   /* The two MonoPay merchant accounts. Production only. */
   monopay: {
-    main: {
-      token: process.env.MONOPAY_TOKEN,
-      /* Optional: fetched from MonoPay with the token when unset. */
-      pubkey: process.env.MONOPAY_PUBKEY,
-    },
-    nationalCashback: {
-      token: process.env.MONOPAY_NATIONAL_CASHBACK_TOKEN,
-      pubkey: process.env.MONOPAY_NATIONAL_CASHBACK_PUBKEY,
-    },
+    main: { token: process.env.MONOPAY_TOKEN },
+    nationalCashback: { token: process.env.MONOPAY_NATIONAL_CASHBACK_TOKEN },
   },
   /* The operations bot and group; each environment has its own. */
   telegram: {

@@ -81,46 +81,30 @@ export const createMonopayInvoice = async ({
   return data.pageUrl;
 };
 
-/* Public keys per account, fetched at most once per server instance. */
-const pubkeyCache = new Map<MonopayAccount, Promise<string | null>>();
-
 /**
- * The account's public key: from serverEnv, or fetched with its token; null
- * without either.
+ * The account's current public key, fetched from MonoPay with its token on
+ * every call. MonoPay rotates the key without notice, so it is never stored
+ * or cached. Null without a token or when the fetch fails.
  */
-const loadPubkey = async (account: MonopayAccount) => {
-  const { pubkey, token } = serverEnv.monopay[account];
-  if (pubkey) return pubkey;
-
+const getPubkey = async (account: MonopayAccount) => {
+  const { token } = serverEnv.monopay[account];
   if (!token) return null;
 
-  const response = await fetch(`${MONOBANK_API_URL}/pubkey`, {
-    headers: { "X-Token": token },
-    cache: "no-store",
-  });
-  if (!response.ok) {
-    throw new Error(`MonoPay pubkey for ${account}: ${response.status}`);
-  }
-
-  const { key } = await response.json();
-  return typeof key === "string" ? key : null;
-};
-
-/**
- * The cached public key; a failed fetch is forgotten, so the next webhook
- * retries.
- */
-const getPubkey = (account: MonopayAccount) => {
-  let key = pubkeyCache.get(account);
-  if (!key) {
-    key = loadPubkey(account).catch((error) => {
-      pubkeyCache.delete(account);
-      console.error(error);
-      return null;
+  try {
+    const response = await fetch(`${MONOBANK_API_URL}/pubkey`, {
+      headers: { "X-Token": token },
+      cache: "no-store",
     });
-    pubkeyCache.set(account, key);
+    if (!response.ok) {
+      throw new Error(`MonoPay pubkey for ${account}: ${response.status}`);
+    }
+
+    const { key } = await response.json();
+    return typeof key === "string" ? key : null;
+  } catch (error) {
+    console.error(error);
+    return null;
   }
-  return key;
 };
 
 /* Whether signature is this key's ECDSA signature of body. */
@@ -140,7 +124,7 @@ const verifyWith = (pubkey: string, body: string, signature: string) => {
 
 /**
  * The account whose key signed this webhook body (X-Sign), or null when
- * neither key matches. An account with no key configured is skipped.
+ * neither key matches. An account with no token configured is skipped.
  */
 export const verifyMonopayWebhook = async (
   body: string,
