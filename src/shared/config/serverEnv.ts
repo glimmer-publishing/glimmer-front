@@ -5,7 +5,8 @@ import "server-only";
  * from a client component fails the build (server-only), so no secret can
  * reach the browser. A missing value is undefined: each integration decides
  * whether that disables it (Telegram, Resend) or is an error (KeyCRM,
- * MonoPay). The ones scripts/check-env.mjs requires fail the build instead. CRM_API_KEY and every MONOPAY_* value are Production-scoped in
+ * MonoPay). The ones scripts/check-env.mjs requires fail the build
+ * instead. CRM_API_KEY and every MONOPAY_* value are Production-scoped in
  * Vercel on purpose; see CLAUDE.md.
  */
 export const serverEnv = {
@@ -49,7 +50,10 @@ export const serverEnv = {
    * without it, so it is read as always set.
    */
   databaseUrl: process.env.DATABASE_URL as string,
-  /* Better Auth: signs session cookies and tokens. Differs per environment. Required. */
+  /**
+   * Better Auth: signs session cookies and tokens. Differs per environment.
+   * Required.
+   */
   betterAuthSecret: process.env.BETTER_AUTH_SECRET as string,
   /* Better Auth: the canonical origin its links and cookies use. Required. */
   betterAuthUrl: process.env.BETTER_AUTH_URL as string,

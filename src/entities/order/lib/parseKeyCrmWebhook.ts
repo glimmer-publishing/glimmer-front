@@ -24,6 +24,7 @@ export const parseKeyCrmWebhook = (
     isId(body.status_group_id) &&
     typeof body.status_changed_at === "string" &&
     !Number.isNaN(Date.parse(body.status_changed_at)) &&
+    typeof body.buyer_email === "string" &&
     typeof body.tracking_code === "string" &&
     typeof body.shipping_date_actual === "string";
 

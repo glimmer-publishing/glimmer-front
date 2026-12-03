@@ -38,6 +38,11 @@ export const user = pgTable("user", {
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
+  /**
+   * Ours, not Better Auth's: when the email's order history was pulled from
+   * KeyCRM. Set once, so the pull runs once per account.
+   */
+  ordersSyncedAt: timestamp("orders_synced_at", { withTimezone: true }),
 });
 
 /* A signed-in browser. */

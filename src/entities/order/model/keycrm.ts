@@ -78,6 +78,7 @@ export type KeyCrmPage<T> = {
  *   "status_id": {{ model.status_id }},
  *   "status_group_id": {{ model.status_group_id }},
  *   "status_changed_at": "{{ model.status_changed_at|date('c') }}",
+ *   "buyer_email": "{{ model.client_email }}",
  *   "tracking_code": "{{ model.tracking_code }}",
  *   "shipping_date_actual": "{{ model.shipping_date_actual ? model.shipping_date_actual|date('Y-m-d') : '' }}"
  * }
@@ -91,6 +92,8 @@ export type KeyCrmStatusWebhook = {
   status_id: number;
   status_group_id: number;
   status_changed_at: string;
+  /* The buyer's email; decides whether an order we lack is read in. */
+  buyer_email: string;
   tracking_code: string;
   shipping_date_actual: string;
 };

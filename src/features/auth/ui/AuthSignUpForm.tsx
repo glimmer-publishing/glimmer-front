@@ -14,11 +14,8 @@ import MainButton from "@/shared/ui/main-button/MainButton";
 import { signUp } from "../api/signUp";
 import { useRedirectSignedIn } from "../hooks/useRedirectSignedIn";
 import { authErrorMessage } from "../lib/authErrors";
-import {
-  MIN_PASSWORD_LENGTH,
-  signUpSchema,
-  type SignUpValues,
-} from "../model/schema";
+import { signUpSchema, type SignUpValues } from "../model/schema";
+import { PASSWORD_LENGTH } from "@/shared/lib/form/fields";
 import AuthFormError from "./AuthFormError";
 import AuthTextLink from "./AuthTextLink";
 
@@ -86,7 +83,7 @@ export default function AuthSignUpForm() {
             touched={touched}
           />
           <p className="-mt-2 text-[11px] lg:text-[12px] text-placeholder">
-            {`Щонайменше ${MIN_PASSWORD_LENGTH} символів.`}
+            {`Щонайменше ${PASSWORD_LENGTH.min} символів.`}
           </p>
           <AuthFormError message={status} />
           <MainButton

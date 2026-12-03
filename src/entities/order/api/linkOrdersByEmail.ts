@@ -9,9 +9,10 @@ import { mirrorKeyCrmOrder } from "./mirrorKeyCrmOrder";
 const MAX_PAGES = 4;
 
 /**
- * Pulls every KeyCRM order with this email into the mirror, so the account
- * sees them (production only). Runs after an email is confirmed: it
- * restores a re-registered account's history and heals missed webhooks.
+ * Pulls every KeyCRM order with this email that the mirror lacks, so the
+ * account sees them (production only). Runs once per verified account
+ * (setUpVerifiedAccount), which also restores a re-registered account's
+ * history. One order failing to save is logged and skipped.
  */
 export const linkOrdersByEmail = async (email: string) => {
   if (!isProduction) return;
@@ -29,6 +30,10 @@ export const linkOrdersByEmail = async (email: string) => {
   for (const order of orders) {
     /* KeyCRM's filter may match loosely; keep exact matches only. */
     if (normalizeEmail(order.buyer?.email) !== wanted) continue;
-    await mirrorKeyCrmOrder(order, readAt);
+    try {
+      await mirrorKeyCrmOrder(order, readAt);
+    } catch (error) {
+      console.error(`Mirroring KeyCRM order ${order.id} failed:`, error);
+    }
   }
 };

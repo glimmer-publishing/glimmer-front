@@ -8,10 +8,14 @@ import { MAX_PROMO_LENGTH } from "@/entities/cart/model/constants";
 import type { AccountProfile } from "@/entities/account/model/types";
 import {
   FIELD_ERRORS,
+  addressField,
+  branchNumberField,
+  cityField,
+  cityRefField,
+  emailField,
   nameField,
   phoneField,
-} from "@/shared/lib/form/contactFields";
-import { emailRegex } from "@/shared/lib/text/regex";
+} from "@/shared/lib/form/fields";
 import { paymentError } from "../lib/paymentRules";
 
 /* Field error messages shared by several fields. */
@@ -29,12 +33,7 @@ export const checkoutSchema = yup.object({
   name: nameField({ required: true }),
   surname: nameField({ required: true }),
   phone: phoneField({ required: true }),
-  email: yup
-    .string()
-    .trim()
-    .max(100, TOO_LONG)
-    .matches(emailRegex, "Введіть валідний email")
-    .required(REQUIRED),
+  email: emailField(),
   deliveryService: yup
     .mixed<DeliveryService>()
     .oneOf(Object.values(DeliveryService), "Оберіть сервіс доставки")
@@ -43,26 +42,20 @@ export const checkoutSchema = yup.object({
     .mixed<DeliveryType>()
     .oneOf(Object.values(DeliveryType), "Оберіть спосіб доставки")
     .required("Оберіть спосіб доставки"),
-  city: yup.string().trim().max(150, TOO_LONG).required(REQUIRED),
+  city: cityField().required(REQUIRED),
   /**
-   * Nova Poshta's Ref of the picked city; empty for Укрпошта. Not sent to
-   * KeyCRM: it lets a signed-in customer's saved city count as picked.
+   * Not sent to KeyCRM: it lets a signed-in customer's saved city count as
+   * picked.
    */
-  cityRef: yup.string().trim().max(64, TOO_LONG).default(""),
-  branchNumber: yup
-    .string()
-    .trim()
-    .max(200, TOO_LONG)
+  cityRef: cityRefField(),
+  branchNumber: branchNumberField()
     .when("deliveryType", {
       is: needsBranch,
       then: (schema) => schema.required(REQUIRED),
       otherwise: (schema) => schema.notRequired(),
     })
     .default(""),
-  address: yup
-    .string()
-    .trim()
-    .max(200, TOO_LONG)
+  address: addressField()
     .when("deliveryType", {
       is: DeliveryType.COURIER,
       then: (schema) => schema.required(REQUIRED),

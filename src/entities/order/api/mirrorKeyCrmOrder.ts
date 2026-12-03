@@ -1,13 +1,18 @@
 import "server-only";
-import { keyCrmOrderToMirrored, keyCrmOwnedFields } from "../lib/keycrmOrder";
+import { keyCrmOrderToMirrored } from "../lib/keycrmOrder";
 import type { KeyCrmFullOrder } from "../model/keycrm";
-import { upsertOrderFromKeyCrm } from "./db/upsertOrderFromKeyCrm";
+import { insertNewOrder } from "./db/insertNewOrder";
+import { selectOrderExists } from "./db/selectOrderExists";
 
 /**
- * Brings one KeyCRM order, read at `readAt`, into the mirror (inserted,
- * replaced, or only KeyCRM's fields updated on an order checkout wrote).
+ * Inserts a KeyCRM order, read at `readAt`, that the mirror does not have
+ * yet. One it already has is left alone: checkout wrote it, or it was
+ * inserted earlier, and the status webhook keeps it current.
  */
-export const mirrorKeyCrmOrder = (order: KeyCrmFullOrder, readAt: Date) => {
-  const owned = keyCrmOwnedFields(order, readAt);
-  return upsertOrderFromKeyCrm(keyCrmOrderToMirrored(order, owned), owned);
+export const mirrorKeyCrmOrder = async (
+  order: KeyCrmFullOrder,
+  readAt: Date
+) => {
+  if (await selectOrderExists(order.id)) return;
+  await insertNewOrder(keyCrmOrderToMirrored(order, readAt));
 };

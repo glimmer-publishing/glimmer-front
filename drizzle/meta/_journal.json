@@ -22,6 +22,13 @@
       "when": 1796221363364,
       "tag": "0002_keycrm_as_of",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796224434908,
+      "tag": "0003_orders_synced_at",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,7 @@ import AccountSettingsDetailsForm from "@/features/account-settings/ui/AccountSe
 import AccountSettingsPasswordForm from "@/features/account-settings/ui/AccountSettingsPasswordForm";
 import PickDelivery from "@/features/pick-delivery/ui/PickDelivery";
 import AccountShell from "@/widgets/account-shell/ui/AccountShell";
+import { setUpVerifiedAccount } from "@/features/auth/api/setUpVerifiedAccount";
 import AuthSignOut from "@/features/auth/ui/AuthSignOut";
 
 /**
@@ -15,6 +16,7 @@ import AuthSignOut from "@/features/auth/ui/AuthSignOut";
  */
 export default async function AccountProfileView() {
   const user = await requireAccount(ROUTES.accountProfile);
+  await setUpVerifiedAccount(user);
   const profile = await getAccountProfile(user);
 
   return (

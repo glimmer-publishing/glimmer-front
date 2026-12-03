@@ -1,5 +1,6 @@
 import type { PaymentKey } from "@/shared/config/enumKeys";
 import type { DeliveryService, DeliveryType } from "@/shared/config/enums";
+import type { KEYCRM_STATUS_KEYS } from "./constants";
 
 /**
  * What the customer sees an order as. The KeyCRM statuses map onto these:
@@ -140,25 +141,18 @@ export type MirroredOrder = {
   lines: MirroredOrderLine[];
 };
 
-/**
- * What KeyCRM's status webhook carries: the status, ТТН and shipping date,
- * stamped with when the status changed.
- */
-export type KeyCrmStatusFields = Pick<
-  MirroredOrder,
-  "status" | "keycrmStatusId" | "trackingCode" | "shippingDate"
-> & { keycrmAsOf: Date };
+/* One of KEYCRM_STATUS_KEYS. */
+export type KeyCrmStatusKey = (typeof KEYCRM_STATUS_KEYS)[number];
 
 /**
- * What KeyCRM owns of an order: what a manager changes after it is placed.
- * An order checkout wrote gets only these from KeyCRM. A contact KeyCRM
- * left empty is absent, so it never blanks the one we have.
+ * What KeyCRM's status webhook writes: the status, ТТН and shipping date,
+ * stamped with when the status changed, and the buyer's email unless
+ * KeyCRM has none.
  */
-export type KeyCrmOwnedFields = Pick<
-  MirroredOrder,
-  "status" | "keycrmStatusId" | "keycrmAsOf" | "trackingCode" | "shippingDate"
-> &
-  Partial<Pick<MirroredOrder, "email" | "phone">>;
+export type KeyCrmStatusFields = Pick<MirroredOrder, KeyCrmStatusKey> &
+  Partial<Pick<MirroredOrder, "email">> & {
+    keycrmAsOf: Date;
+  };
 
 /* A mirrored order read back, with stable keys for its lines. */
 export type StoredOrder = Omit<MirroredOrder, "lines"> & {

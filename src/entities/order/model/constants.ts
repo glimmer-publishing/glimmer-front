@@ -19,3 +19,16 @@ export const KEYCRM_DELIVERY_SERVICE_IDS: Record<DeliveryService, number> = {
 
 /* KeyCRM's id of the MonoPay payment method. */
 export const KEYCRM_MONOPAY_METHOD_ID = 6;
+
+/**
+ * The order fields only KeyCRM changes once an order exists: its status,
+ * ТТН and shipping date, with how current they are. Checkout's own write
+ * never overwrites them; the status webhook writes them (plus the email).
+ */
+export const KEYCRM_STATUS_KEYS = [
+  "status",
+  "keycrmStatusId",
+  "keycrmAsOf",
+  "trackingCode",
+  "shippingDate",
+] as const;

@@ -11,6 +11,7 @@ import { serverEnv } from "@/shared/config/serverEnv";
 import { deleteUnverifiedUser } from "../db/deleteUnverifiedUser";
 import { sendResetPasswordLetter } from "../email/sendResetPasswordLetter";
 import { sendVerificationLetter } from "../email/sendVerificationLetter";
+import { PASSWORD_LENGTH } from "@/shared/lib/form/fields";
 
 /**
  * Accounts: Better Auth with email and password over the Neon database. The
@@ -35,8 +36,8 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
-    minPasswordLength: 8,
-    maxPasswordLength: 128,
+    minPasswordLength: PASSWORD_LENGTH.min,
+    maxPasswordLength: PASSWORD_LENGTH.max,
     revokeSessionsOnPasswordReset: true,
     resetPasswordTokenExpiresIn: HOUR,
     sendResetPassword: async ({ user, url }) => {

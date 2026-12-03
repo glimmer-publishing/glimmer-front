@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentAccount } from "@/entities/account/api/getCurrentAccount";
-import { completeEmailVerification } from "@/features/auth/api/completeEmailVerification";
+import { setUpVerifiedAccount } from "@/features/auth/api/setUpVerifiedAccount";
 import { ROUTES } from "@/shared/config/routes";
 
 /**
  * Where the confirmation link lands after Better Auth checked it (its
  * callbackURL). Better Auth has already confirmed the email and signed the
- * customer in, or added `?error=…`. On success the email's orders are pulled
- * and the saved details seeded; either way the customer goes on to
- * /verify-email/confirmed, with the error passed along.
+ * customer in, or added `?error=…`. On success the account is set up (its
+ * orders pulled once and its details seeded, see setUpVerifiedAccount);
+ * either way the customer goes on to /verify-email/confirmed, with the
+ * error passed along.
  */
 export async function GET(request: NextRequest) {
   const error = request.nextUrl.searchParams.get("error");
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest) {
   } else {
     const account = await getCurrentAccount();
     if (account.state === "signedIn") {
-      await completeEmailVerification(account.user);
+      await setUpVerifiedAccount(account.user);
     }
   }
 

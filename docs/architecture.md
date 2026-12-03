@@ -59,7 +59,9 @@ query is `features/feed`'s; the search query is
   param helpers only), `date/`, `analytics/`, `images/`,
   `text/` (HTML escaping, regexes, `pluralizeUk`), `price/` (`getDiscount`,
   the one rule for "on sale" used by cards, the product page, metadata, the
-  cart pricing and the feed), `animation/`, `routing/`. Shared hooks:
+  cart pricing and the feed), `animation/`, `routing/`, `form/` (the yup
+  fields several forms share, `FIELD_ERRORS`, `PASSWORD_LENGTH`, and
+  `validateForm` for server actions). Shared hooks:
   `shared/hooks`. Constants and enums: `shared/config`.
 - Environment variables: read only in `shared/config`. `env.ts` has
   `publicEnv` (NEXT_PUBLIC_* values, safe in any bundle) and the
@@ -182,6 +184,13 @@ directly.
 - **The rule:** code outside a slice's `api/` imports only services. That
   covers UI, hooks, views, route handlers and other slices. `npm run lint`
   enforces it with the `repositoryImports` pattern in `eslint.config.mjs`.
+- **One exception: `entities/account/api/betterAuth/auth.ts`.** The Better
+  Auth instance is the account slice's own configured client. Its callbacks
+  (verification and reset letters, the `hooks.before` rule that drops an
+  unconfirmed account on a new sign-up) call the slice's `db/` and `email/`
+  repositories, so it imports across `api/<source>/` folders and holds that
+  one rule. Nothing else may; lint cannot see relative imports, so keep it
+  that way by review.
 - **Raw clients:** `shared/api/*` holds raw clients only (the Sanity client,
   `db`, `requestKeyCrm`, `authClient`, `sendActionEmail`).
 - **Schema:** `shared/api/db/schema.ts` stays one file, because drizzle-kit
@@ -218,15 +227,21 @@ over Neon Postgres through Drizzle (`drizzle-orm/neon-http`).
     `setNewPassword`, …), sign-out (`AuthSignOut`, the account shell's slot),
     the signed-in hint (set with the store's `setSignedIn` after a
     password sign-in, a confirmed email, or before the Google redirect), and
-    `api/completeEmailVerification.ts`, which composes the order and account
-    entities after a confirmed email.
+    `api/setUpVerifiedAccount.ts`, which composes the order and account
+    entities once per verified account.
   - `features/account-settings`: profile save and `deleteAccount` (which
-    deletes the account, then its order copies), both server actions.
+    deletes the account's order copies, then the account), both server
+    actions.
 - **Entities never import each other's values,** so work that needs two of
   them happens in a feature or route:
-  - the confirmation link's callback is `app/api/account/verified`, which
-    runs `completeEmailVerification` (sync the email's orders from KeyCRM,
-    seed the saved details) and goes on to `/verify-email/confirmed`;
+  - `setUpVerifiedAccount` pulls the email's orders from KeyCRM and seeds
+    the saved details, **once per account** (`markOrdersSynced` sets
+    `user.orders_synced_at` atomically; a failed pull is logged, not
+    repeated). It runs from the
+    confirmation link's callback `app/api/account/verified` and from both
+    account pages, so a landing without a session (a mail scanner opened
+    the link first) still gets it, and reloading cannot repeat the KeyCRM
+    calls;
   - deletion is `deleteAccount`, not a Better Auth hook.
 - **Required variables:** `scripts/check-env.mjs` (`prebuild`) fails the
   build without them, so the code has no "accounts off" branch.
@@ -242,11 +257,17 @@ over Neon Postgres through Drizzle (`drizzle-orm/neon-http`).
   it:
   - checkout (`createOrder` → `saveCheckoutOrder`);
   - KeyCRM's status automation, calling `POST /api/keycrm/webhook` with
-    the status, ТТН and shipping date in its body
+    the status, ТТН, shipping date and buyer email in its body
     (`applyKeyCrmStatusChange`). It reads the order from KeyCRM only when
-    we have no row for it. `keycrm_as_of` makes a late retry a no-op;
-  - the sync when an email is confirmed (`linkOrdersByEmail`), which pulls
-    that email's whole history from KeyCRM. There is no bulk backfill.
+    we have no row for it and the buyer has a verified account.
+    `keycrm_as_of` makes a late retry a no-op;
+  - the one-time sync per verified account (`linkOrdersByEmail`, from
+    `setUpVerifiedAccount`), which pulls that email's history from KeyCRM.
+    There is no bulk backfill.
+
+  Both KeyCRM reads go through `mirrorKeyCrmOrder`, which only inserts an
+  order we lack; a row that exists (from checkout or an earlier read) is
+  kept current by the webhook alone.
 
   All three share `entities/order/lib/keycrmOrder.ts` and the
   `entities/order/api/db/` repositories. An account sees the orders whose

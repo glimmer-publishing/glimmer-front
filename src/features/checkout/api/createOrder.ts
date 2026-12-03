@@ -1,6 +1,5 @@
 "use server";
 import { after } from "next/server";
-import { ValidationError } from "yup";
 import { isOnlinePayment, PaymentOption } from "@/shared/config/enums";
 import { getCurrentAccount } from "@/entities/account/api/getCurrentAccount";
 import { saveAccountProfile } from "@/entities/account/api/saveAccountProfile";
@@ -12,6 +11,7 @@ import { createKeyCrmOrder } from "@/shared/api/keycrm/client";
 import { createMonopayInvoice } from "@/shared/api/monopay/client";
 import { notifyTelegram } from "@/shared/api/telegram/client";
 import { getKyivDateTime } from "@/shared/lib/date/getKyivDate";
+import { validateForm } from "@/shared/lib/form/validateForm";
 import { paymentError } from "../lib/paymentRules";
 import { checkoutSchema, type CheckoutValues } from "../model/schema";
 import { PROMO_ERRORS } from "../model/constants";
@@ -29,38 +29,6 @@ import {
   sanitizeUtm,
 } from "./orderDocuments";
 import { sendConfirmationEmail } from "./sendConfirmationEmail";
-
-/* The field errors of an "invalid" result. */
-type FieldErrors = Extract<
-  CreateOrderResult,
-  { status: "invalid" }
->["fieldErrors"];
-
-/**
- * The form values through the same schema the browser uses: the cleaned
- * values, or the first error of each field in the form's own messages.
- */
-const validateValues = async (
-  values: unknown
-): Promise<{ values: CheckoutValues } | { fieldErrors: FieldErrors }> => {
-  try {
-    return {
-      values: await checkoutSchema.validate(values, {
-        abortEarly: false,
-        stripUnknown: true,
-      }),
-    };
-  } catch (error) {
-    if (!(error instanceof ValidationError)) throw error;
-
-    const fieldErrors: FieldErrors = {};
-    error.inner.forEach(({ path, message }) => {
-      const field = path as keyof CheckoutValues | undefined;
-      if (field && !fieldErrors[field]) fieldErrors[field] = message;
-    });
-    return { fieldErrors };
-  }
-};
 
 /**
  * Why this quote cannot be ordered as it is, or null when it can: a promo
@@ -209,7 +177,7 @@ export async function createOrder(
   }
 
   /* 2. Form fields, with the browser's own messages on failure. */
-  const validation = await validateValues(input.values);
+  const validation = await validateForm(checkoutSchema, input.values);
   if ("fieldErrors" in validation) {
     return { status: "invalid", fieldErrors: validation.fieldErrors };
   }

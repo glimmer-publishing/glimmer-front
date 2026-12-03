@@ -12,7 +12,6 @@ import type {
 } from "../model/keycrm";
 import type {
   CustomerOrderStatus,
-  KeyCrmOwnedFields,
   KeyCrmStatusFields,
   MirroredOrder,
 } from "../model/types";
@@ -126,49 +125,32 @@ const paymentKey = (order: KeyCrmFullOrder): PaymentKey =>
 
 /**
  * What the status webhook updates on an order the mirror already has: the
- * status, ТТН and shipping date, as of the status change.
+ * status, ТТН and shipping date, as of the status change, and the buyer's
+ * email, so a correction in KeyCRM moves the order to the right account.
  */
 export const keyCrmWebhookToStatusFields = (
   body: KeyCrmStatusWebhook
-): KeyCrmStatusFields => ({
-  status: mapKeyCrmStatus(body.id, body.status_id, body.status_group_id),
-  keycrmStatusId: body.status_id,
-  keycrmAsOf: new Date(body.status_changed_at),
-  trackingCode: body.tracking_code.trim() || null,
-  shippingDate: parseShippingDate(body.shipping_date_actual),
-});
-
-/**
- * The fields KeyCRM owns, from an order read at `readAt`: what a manager
- * changes after the order is placed. An order checkout wrote gets only
- * these from KeyCRM.
- */
-export const keyCrmOwnedFields = (
-  order: KeyCrmFullOrder,
-  readAt: Date
-): KeyCrmOwnedFields => {
-  const email = normalizeEmail(order.buyer?.email);
-  const phone = order.buyer?.phone?.trim() ?? "";
+): KeyCrmStatusFields => {
+  const email = normalizeEmail(body.buyer_email);
   return {
-    status: mapKeyCrmStatus(order.id, order.status_id, order.status_group_id),
-    keycrmStatusId: order.status_id ?? null,
-    keycrmAsOf: readAt,
-    trackingCode: order.shipping?.tracking_code?.trim() || null,
-    shippingDate: parseShippingDate(order.shipping?.shipping_date_actual),
-    /* A contact KeyCRM left empty never blanks the one we have. */
+    status: mapKeyCrmStatus(body.id, body.status_id, body.status_group_id),
+    keycrmStatusId: body.status_id,
+    keycrmAsOf: new Date(body.status_changed_at),
+    trackingCode: body.tracking_code.trim() || null,
+    shippingDate: parseShippingDate(body.shipping_date_actual),
+    /* An email KeyCRM left empty never blanks the one we have. */
     ...(email && { email }),
-    ...(phone && { phone }),
   };
 };
 
 /**
- * A KeyCRM order as a whole mirrored order, for one checkout never wrote
- * (entered in KeyCRM, or one checkout failed to save), with its
- * keyCrmOwnedFields. Base prices are unknown.
+ * A KeyCRM order, read at `readAt`, as a whole mirrored order, for one
+ * checkout never wrote (entered in KeyCRM, or one checkout failed to save).
+ * Base prices are unknown.
  */
 export const keyCrmOrderToMirrored = (
   order: KeyCrmFullOrder,
-  owned: KeyCrmOwnedFields
+  readAt: Date
 ): MirroredOrder => {
   const shipping = order.shipping ?? {};
   const service = serviceById(shipping.delivery_service_id) ?? "";
@@ -184,14 +166,18 @@ export const keyCrmOrderToMirrored = (
   return {
     keycrmId: order.id,
     userId: null,
-    ...owned,
-    email: owned.email ?? "",
-    phone: owned.phone ?? "",
+    email: normalizeEmail(order.buyer?.email),
+    phone: order.buyer?.phone?.trim() ?? "",
     buyerName,
     recipientName: shipping.recipient_full_name?.trim() || buyerName,
     recipientPhone:
       shipping.recipient_phone?.trim() || order.buyer?.phone?.trim() || "",
     orderedAt,
+    status: mapKeyCrmStatus(order.id, order.status_id, order.status_group_id),
+    keycrmStatusId: order.status_id ?? null,
+    keycrmAsOf: readAt,
+    trackingCode: shipping.tracking_code?.trim() || null,
+    shippingDate: parseShippingDate(shipping.shipping_date_actual),
     delivery: {
       service,
       type,

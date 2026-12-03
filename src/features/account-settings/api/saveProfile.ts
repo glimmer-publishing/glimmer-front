@@ -1,7 +1,7 @@
 "use server";
-import { ValidationError } from "yup";
 import { getCurrentAccount } from "@/entities/account/api/getCurrentAccount";
 import { saveAccountProfile } from "@/entities/account/api/saveAccountProfile";
+import { validateForm, type FieldErrors } from "@/shared/lib/form/validateForm";
 import {
   checkoutDetailsSchema,
   type CheckoutDetailsValues,
@@ -11,10 +11,7 @@ import {
 export type SaveProfileResult =
   | { status: "ok" }
   /* The first error of each field, in the form's own messages. */
-  | {
-      status: "invalid";
-      fieldErrors: Partial<Record<keyof CheckoutDetailsValues, string>>;
-    }
+  | { status: "invalid"; fieldErrors: FieldErrors<CheckoutDetailsValues> }
   | { status: "signedOut" }
   | { status: "error" };
 
@@ -27,24 +24,11 @@ export async function saveProfile(values: unknown): Promise<SaveProfileResult> {
   const account = await getCurrentAccount();
   if (account.state !== "signedIn") return { status: "signedOut" };
 
-  let details: CheckoutDetailsValues;
-  try {
-    details = await checkoutDetailsSchema.validate(values, {
-      abortEarly: false,
-      stripUnknown: true,
-    });
-  } catch (error) {
-    if (!(error instanceof ValidationError)) throw error;
-    const fieldErrors: Extract<
-      SaveProfileResult,
-      { status: "invalid" }
-    >["fieldErrors"] = {};
-    error.inner.forEach(({ path, message }) => {
-      const field = path as keyof CheckoutDetailsValues | undefined;
-      if (field && !fieldErrors[field]) fieldErrors[field] = message;
-    });
-    return { status: "invalid", fieldErrors };
+  const validation = await validateForm(checkoutDetailsSchema, values);
+  if ("fieldErrors" in validation) {
+    return { status: "invalid", fieldErrors: validation.fieldErrors };
   }
+  const details = validation.values;
 
   try {
     await saveAccountProfile(account.user.id, {

@@ -5,9 +5,10 @@ import { customerOrder } from "@/shared/api/db/schema";
 import type { KeyCrmStatusFields } from "../../model/types";
 
 /**
- * Sets the status, ТТН and shipping date of the order with this KeyCRM id,
- * unless the row is already as of a later change. "stale" means the row is
- * newer (a retry of an earlier change); "missing" means there is no row.
+ * Sets the status, ТТН, shipping date and email of the order with this
+ * KeyCRM id, unless the row is already as of a later change. "stale" means
+ * the row is newer (a retry of an earlier change); "missing" means there is
+ * no row.
  */
 export const updateOrderStatus = async (
   keycrmId: number,

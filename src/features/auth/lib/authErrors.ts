@@ -1,3 +1,5 @@
+import { FIELD_ERRORS } from "@/shared/lib/form/fields";
+
 /* What Better Auth's client returns as `error`. */
 export type AuthClientError = {
   code?: string;
@@ -22,7 +24,7 @@ export const authErrorMessage = (error: AuthClientError) => {
     case "TOKEN_EXPIRED":
       return "Посилання недійсне або застаріло.";
     case "PASSWORD_TOO_SHORT":
-      return "Пароль має містити щонайменше 8 символів.";
+      return `${FIELD_ERRORS.passwordLength}.`;
     case "PASSWORD_TOO_LONG":
       return "Пароль задовгий.";
     default:
