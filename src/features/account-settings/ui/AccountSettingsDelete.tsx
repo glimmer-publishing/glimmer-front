@@ -51,12 +51,12 @@ export default function AccountSettingsDelete() {
         isPopUpShown={isModalShown}
         setIsPopUpShown={setIsModalShown}
         headerTitle="Видалити кабінет?"
+        className="md:max-w-[440px]"
       >
         <div className="flex flex-col gap-6 pt-6 text-left">
           <p className="text-[12px] lg:text-[15px] leading-[140%]">
             Кабінет, збережені дані та історію замовлень буде видалено. Це
-            неможливо скасувати. Ваші замовлення залишаться в магазині, тож якщо
-            ви зареєструєтесь знову з тією ж поштою, історія повернеться.
+            неможливо скасувати.
           </p>
           {!!error && (
             <p role="alert" className="text-[12px] text-accent">

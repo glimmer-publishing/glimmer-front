@@ -11,7 +11,11 @@ import type { NovaPoshtaCity, NovaPoshtaWarehouse } from "./types";
 /* How many matches to ask for; the results are then narrowed by prefix. */
 const CITY_SEARCH_LIMIT = 50;
 
-/* One Nova Poshta API method; its data list, or [] when there is none. */
+/**
+ * One Nova Poshta API method; its data list, or [] when there is none.
+ * Nova Poshta answers 200 even when it refuses (a missing or invalid key),
+ * with `success: false` and its reasons in `errors`, so that throws too.
+ */
 const call = async <T>(
   modelName: string,
   calledMethod: string,
@@ -30,7 +34,12 @@ const call = async <T>(
   });
   if (!response.ok) throw new Error(`Nova Poshta: ${response.status}`);
 
-  const { data } = await response.json();
+  const { success, data, errors } = await response.json();
+  if (success === false) {
+    throw new Error(
+      `Nova Poshta ${modelName}.${calledMethod}: ${[errors].flat().join("; ")}`
+    );
+  }
   return Array.isArray(data) ? data : [];
 };
 

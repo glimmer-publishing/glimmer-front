@@ -100,12 +100,10 @@ export default function AccountSettingsDetailsForm({
                 touched={touched}
                 format={PHONE_FORMAT}
               />
-              <div className="flex flex-col justify-center px-4 py-2 rounded-full border-2 border-gray bg-gray/40">
-                <span className="text-[10px] text-placeholder">
-                  Електронна пошта
-                </span>
-                <span className="text-[13px] truncate">{profile.email}</span>
-              </div>
+              <p className="w-full px-4 py-2 text-dark truncate rounded-full border-2 border-gray bg-gray/40">
+                <span className="sr-only">Електронна пошта: </span>
+                {profile.email}
+              </p>
             </div>
             <fieldset>
               <legend className="mb-3 text-[12px] lg:text-[14px] font-medium">
