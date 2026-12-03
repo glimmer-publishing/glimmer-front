@@ -21,7 +21,8 @@ const INITIAL_VALUES: ChangePasswordValues = {
 
 /**
  * Changes the password. Every other device is signed out; this one stays
- * signed in.
+ * signed in. Closing the "saved" pop-up reloads the page, so the fields
+ * come back clean (no browser autofill highlight, no "required" errors).
  */
 export default function AccountSettingsPasswordForm() {
   const [isSaved, setIsSaved] = useState(false);
@@ -36,7 +37,7 @@ export default function AccountSettingsPasswordForm() {
         validationSchema={changePasswordSchema}
         onSubmit={async (
           { currentPassword, password },
-          { resetForm, setFieldError, setStatus }
+          { setFieldError, setStatus }
         ) => {
           setStatus(null);
           const { error } = await changePassword(currentPassword, password);
@@ -52,7 +53,6 @@ export default function AccountSettingsPasswordForm() {
             );
             return;
           }
-          resetForm();
           setIsSaved(true);
         }}
       >
@@ -98,7 +98,7 @@ export default function AccountSettingsPasswordForm() {
       </Formik>
       <AccountSettingsSaved
         isShown={isSaved}
-        setIsShown={setIsSaved}
+        setIsShown={() => window.location.reload()}
         description="Пароль змінено."
       />
     </AccountSettingsSection>
