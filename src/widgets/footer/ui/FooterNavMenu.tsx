@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ROUTES } from "@/shared/config/routes";
 
 /**
  * The footer's links to the info pages.
@@ -8,9 +9,11 @@ export default function FooterNavMenu() {
     { title: "Про нас", link: "/about" },
     { title: "Контакти", link: "/contacts" },
     { title: "Доставка та оплата", link: "/delivery" },
-    { title: "Повернення і обмін", link: "/return-policy" },
-    { title: "Публічний договір", link: "/public-contract" },
-    { title: "Політика конфіденційності", link: "/privacy-policy" },
+    { title: "Повернення і обмін", link: ROUTES.returnPolicy },
+    { title: "Публічний договір", link: ROUTES.publicContract },
+    { title: "Угода користувача", link: ROUTES.terms },
+    { title: "Політика конфіденційності", link: ROUTES.privacyPolicy },
+    { title: "Видалення даних", link: ROUTES.dataDeletion },
   ];
 
   return (

@@ -1,209 +1,353 @@
-import * as motion from "motion/react-client";
-import { fadeInAnimation } from "@/shared/lib/animation/animationVariants";
-import Container from "@/shared/ui/container/Container";
-import { EMAIL_CLIENTS } from "@/shared/config/constants";
-
-/* Contacts the policy names. */
-const PHONE_DISPLAY = "+38 (073) 919-25-23";
-const PHONE_HREF = "tel:+380739192523";
-const ADDRESS = "03179, м. Київ, вул. Ушакова Миколи, буд. 1-Д";
-
-/* The policy's sections, in order. */
-const sections = [
-  {
-    title: "1. Які персональні дані ми збираємо",
-    text: "Ми можемо збирати такі дані: прізвище, ім'я, по батькові, номер телефону, email, адреса доставки (місто/відділення/адреса для кур'єра), IP-адреса та дані про замовлення. Також автоматично збираються технічні дані через файли cookie: тип браузера, тип пристрою, операційна система та час відвідування.",
-  },
-  {
-    title: "2. Мета збору даних",
-    text: "Персональні дані використовуються виключно для оформлення та виконання замовлення, доставки придбаних книг, зв'язку з клієнтом щодо статусу замовлення, обробки платежів, надання консультацій та покращення роботи користувацького інтерфейсу сайту.",
-  },
-  {
-    title: "3. Передача персональних даних третім особам",
-    text: "Ми передаємо ваші дані виключно для виконання зобов'язань замовлення: службам доставки (Нова Пошта, Укрпошта) для транспортування та вручення посилок; платіжним сервісам та банкам для проведення транзакцій та забезпечення безпеки платежів. Для аналізу роботи сайту використовуються сервіси аналітики (зокрема Google Analytics), які отримують дані у деперсоніфікованому (анонімному) вигляді. Ми не продаємо та не передаємо ваші дані третім особам для маркетингових цілей без вашої згоди.",
-  },
-  {
-    title: "4. Строк зберігання персональних даних",
-    text: "Дані зберігаються протягом строку виконання замовлення, а також протягом строків, встановлених законодавством України (зокрема податковим та бухгалтерським), але не довше ніж це необхідно для цілей обробки, якщо інше не передбачено законом.",
-  },
-  {
-    title: "5. Захист персональних даних",
-    text: "Ми застосовуємо сучасні технічні заходи для захисту даних від незаконного доступу, зміни або розголошення. Сайт використовує захищене SSL-з'єднання (HTTPS) для безпеки передачі даних та проведення онлайн-транзакцій.",
-  },
-  {
-    title: "6. Файли Cookie та треті сторони",
-    text: "Сайт використовує файли cookie для коректної роботи кошика, збереження налаштувань та збору статистики. Cookie сторонніх сервісів можуть використовуватися для аналізу відвідуваності. Користувач може самостійно змінити налаштування або заблокувати cookie у своєму браузері, проте це може вплинути на функціональність певних розділів сайту.",
-  },
-  {
-    title: "7. Права користувача",
-    items: [
-      "Отримати інформацію про джерела збору та місцезнаходження своїх даних.",
-      "Вимагати виправлення, оновлення або видалення персональних даних.",
-      "Відкликати згоду на обробку персональних даних.",
-      "Подати скаргу на обробку своїх даних до Уповноваженого Верховної Ради України з прав людини або до суду.",
-    ],
-  },
-  {
-    title: "8. Зміни до політики",
-    text: "ТОВ «ГЛІММЕР» залишає за собою право вносити зміни до цієї Політики. Оновлена редакція набирає чинності з моменту її розміщення на Сайті. Рекомендуємо періодично переглядати цю сторінку.",
-  },
-];
+import { ROUTES } from "@/shared/config/routes";
+import { LEGAL_ENTITY } from "@/shared/config/constants";
+import LegalDocument from "@/shared/ui/legal-document/LegalDocument";
+import LegalSection from "@/shared/ui/legal-document/LegalSection";
+import LegalText from "@/shared/ui/legal-document/LegalText";
+import LegalList from "@/shared/ui/legal-document/LegalList";
+import LegalListItem from "@/shared/ui/legal-document/LegalListItem";
+import LegalLink from "@/shared/ui/legal-document/LegalLink";
+import LegalContacts from "@/shared/ui/legal-document/LegalContacts";
 
 /**
- * The privacy policy text.
+ * The privacy policy text. Google's OAuth review reads section 4 (data from
+ * Google and Facebook sign-in); keep it in step with the providers and
+ * scopes in entities/account's Better Auth config, and section 5 in step
+ * with the analytics tags in shared/ui/analytics.
  */
 export default function PrivacyPolicyContent() {
   return (
-    <section>
-      <Container>
-        <div className="py-8 lg:py-10">
-          <motion.h1
-            initial="hidden"
-            whileInView="visible"
-            exit="exit"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={fadeInAnimation({ y: 20 })}
-            className="mb-6 lg:mb-10 text-[24px] lg:text-[32px] font-semibold leading-[120%]"
-          >
-            Політика конфіденційності
-          </motion.h1>
+    <LegalDocument
+      title="Політика конфіденційності"
+      updatedAt="14 грудня 2026 р."
+    >
+      <LegalSection>
+        <LegalText>
+          Ця Політика конфіденційності визначає, які персональні дані збирає
+          інтернет-магазин Glimmer на сайті{" "}
+          <LegalLink href="https://www.glimmer.com.ua">
+            https://www.glimmer.com.ua
+          </LegalLink>{" "}
+          (далі — «Сайт»), для чого вони використовуються, кому передаються, як
+          довго зберігаються і як їх видалити. Обробка персональних даних
+          здійснюється відповідно до Закону України «Про захист персональних
+          даних».
+        </LegalText>
+        <LegalText>
+          Власник Сайту та володілець персональних даних —{" "}
+          {LEGAL_ENTITY.shortName} (далі — «Ми»):
+        </LegalText>
+        <LegalContacts />
+      </LegalSection>
 
-          <div className="flex flex-col gap-6 lg:gap-8">
-            {/* Intro */}
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              exit="exit"
-              viewport={{ once: true, amount: 0.2 }}
-              variants={fadeInAnimation({ y: 20 })}
-              className="flex flex-col gap-3"
-            >
-              <p className="text-[14px] lg:text-[15px] leading-[160%]">
-                Ця Політика конфіденційності визначає порядок обробки та захисту
-                персональних даних користувачів сайту{" "}
-                <a
-                  href="https://glimmer.com.ua"
-                  className="underline underline-offset-2"
-                >
-                  https://glimmer.com.ua
-                </a>{" "}
-                (далі — «Сайт»). Обробка персональних даних здійснюється
-                відповідно до Закону України «Про захист персональних даних».
-              </p>
-              <p className="text-[14px] lg:text-[15px] leading-[160%]">
-                Продовження використання Сайту або оформлення замовлення є
-                підтвердженням згоди користувача на обробку його персональних
-                даних на умовах, викладених у цій Політиці.
-              </p>
-              <div className="flex flex-col gap-1 mt-2 p-4 rounded-[12px] bg-black/5">
-                <p className="text-[14px] lg:text-[15px] font-semibold leading-[160%]">
-                  Власник та адміністратор Сайту:
-                </p>
-                <p className="text-[14px] lg:text-[15px] leading-[160%]">
-                  ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «ГЛІММЕР» (ТОВ
-                  «ГЛІММЕР»)
-                </p>
-                <p className="text-[14px] lg:text-[15px] leading-[160%]">
-                  Код ЄДРПОУ: 45591469
-                </p>
-                <p className="text-[14px] lg:text-[15px] leading-[160%]">
-                  Email:{" "}
-                  <a
-                    href={`mailto:${EMAIL_CLIENTS}`}
-                    className="underline underline-offset-2"
-                  >
-                    {EMAIL_CLIENTS}
-                  </a>
-                </p>
-                <p className="text-[14px] lg:text-[15px] leading-[160%]">
-                  Телефон:{" "}
-                  <a href={PHONE_HREF} className="underline underline-offset-2">
-                    {PHONE_DISPLAY}
-                  </a>
-                </p>
-                <p className="text-[14px] lg:text-[15px] leading-[160%]">
-                  Юридична адреса: {ADDRESS}
-                </p>
-              </div>
-            </motion.div>
+      <LegalSection title="1. Які дані ми збираємо">
+        <LegalText>
+          Ми збираємо лише ті дані, які ви надаєте самі, і технічні дані,
+          потрібні для роботи Сайту:
+        </LegalText>
+        <LegalList>
+          <LegalListItem>
+            <b>Під час оформлення замовлення</b> (з кабінетом або без нього):
+            ім&apos;я та прізвище покупця й отримувача, номер телефону, email,
+            служба доставки, місто, відділення або адреса, спосіб оплати,
+            промокод, коментар до замовлення, склад і сума замовлення.
+          </LegalListItem>
+          <LegalListItem>
+            <b>Під час реєстрації кабінету</b> через пошту: ім&apos;я, email і
+            пароль. Пароль зберігається лише у вигляді незворотного хешу — ми не
+            бачимо і не можемо відновити його.
+          </LegalListItem>
+          <LegalListItem>
+            <b>Під час входу через Google або Facebook</b>: дані, описані в
+            розділі 4.
+          </LegalListItem>
+          <LegalListItem>
+            <b>У кабінеті</b>: збережені дані для доставки (ім&apos;я, прізвище,
+            телефон, служба доставки, місто, відділення або адреса) та історія
+            ваших замовлень.
+          </LegalListItem>
+          <LegalListItem>
+            <b>Під час входу в кабінет</b>: IP-адреса та тип браузера сесії —
+            для захисту облікового запису.
+          </LegalListItem>
+          <LegalListItem>
+            <b>У формах зворотного зв&apos;язку та відгуків</b>: ім&apos;я,
+            email і текст повідомлення або відгуку.
+          </LegalListItem>
+          <LegalListItem>
+            <b>У вашому браузері</b> (локальне сховище): кошик, обране,
+            переглянуті книги, мітки рекламної кампанії, з якої ви прийшли
+            (UTM), дані останнього замовлення (ім&apos;я, телефон, email і
+            адреса доставки — для сторінки підтвердження), ознака входу в
+            кабінет і службові позначки аналітики. Вміст кошика також
+            надсилається на наш сервер для розрахунку ціни та в аналітику
+            (розділ 5).
+          </LegalListItem>
+          <LegalListItem>
+            <b>Файли cookie та аналітика</b>: див. розділ 5.
+          </LegalListItem>
+        </LegalList>
+        <LegalText>
+          Платіжні дані (номер картки тощо) вводяться на сторінці платіжного
+          сервісу і нам не передаються та нами не зберігаються.
+        </LegalText>
+      </LegalSection>
 
-            {/* Numbered sections */}
-            {sections.map((section, idx) => (
-              <motion.div
-                key={idx}
-                initial="hidden"
-                whileInView="visible"
-                exit="exit"
-                viewport={{ once: true, amount: 0.2 }}
-                variants={fadeInAnimation({ y: 20 })}
-                className="flex flex-col gap-2"
-              >
-                <h2 className="text-[16px] lg:text-[18px] font-semibold leading-[140%]">
-                  {section.title}
-                </h2>
-                {"text" in section && (
-                  <p className="text-[14px] lg:text-[15px] leading-[160%]">
-                    {section.text}
-                  </p>
-                )}
-                {"items" in section && section.items && (
-                  <ul className="flex flex-col gap-1 pl-4">
-                    {section.items.map((item, iIdx) => (
-                      <li
-                        key={iIdx}
-                        className="text-[14px] lg:text-[15px] leading-[160%] list-disc list-inside"
-                      >
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </motion.div>
-            ))}
+      <LegalSection title="2. Для чого ми використовуємо дані">
+        <LegalList>
+          <LegalListItem>
+            Оформлення, оплата, доставка замовлення та зв&apos;язок щодо його
+            статусу.
+          </LegalListItem>
+          <LegalListItem>
+            Створення кабінету, вхід до нього, показ історії замовлень і швидше
+            оформлення наступних замовлень.
+          </LegalListItem>
+          <LegalListItem>
+            Надсилання службових листів: підтвердження пошти, відновлення
+            пароля, підтвердження замовлення.
+          </LegalListItem>
+          <LegalListItem>
+            Відповіді на звернення та публікація відгуків про книги (з вашим
+            ім&apos;ям, без email).
+          </LegalListItem>
+          <LegalListItem>
+            Аналіз відвідуваності, покращення Сайту та вимірювання ефективності
+            реклами.
+          </LegalListItem>
+          <LegalListItem>
+            Виконання вимог законодавства, зокрема податкового та
+            бухгалтерського обліку.
+          </LegalListItem>
+        </LegalList>
+      </LegalSection>
 
-            {/* Section 9 — Contact info with links */}
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              exit="exit"
-              viewport={{ once: true, amount: 0.2 }}
-              variants={fadeInAnimation({ y: 20 })}
-              className="flex flex-col gap-2"
-            >
-              <h2 className="text-[16px] lg:text-[18px] font-semibold leading-[140%]">
-                9. Контактна інформація
-              </h2>
-              <p className="text-[14px] lg:text-[15px] leading-[160%]">
-                З питань обробки персональних даних або для їх видалення
-                звертайтесь до адміністрації:
-              </p>
-              <div className="flex flex-col gap-1 pl-4">
-                <p className="text-[14px] lg:text-[15px] leading-[160%]">
-                  ТОВ «ГЛІММЕР»
-                </p>
-                <p className="text-[14px] lg:text-[15px] leading-[160%]">
-                  Email:{" "}
-                  <a
-                    href={`mailto:${EMAIL_CLIENTS}`}
-                    className="underline underline-offset-2"
-                  >
-                    {EMAIL_CLIENTS}
-                  </a>
-                </p>
-                <p className="text-[14px] lg:text-[15px] leading-[160%]">
-                  Телефон:{" "}
-                  <a href={PHONE_HREF} className="underline underline-offset-2">
-                    {PHONE_DISPLAY}
-                  </a>
-                </p>
-                <p className="text-[14px] lg:text-[15px] leading-[160%]">
-                  Адреса: {ADDRESS}
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </Container>
-    </section>
+      <LegalSection title="3. Кому ми передаємо дані">
+        <LegalText>
+          Ми не продаємо персональні дані. Ми передаємо їх лише в обсязі,
+          потрібному для зазначених цілей, таким отримувачам:
+        </LegalText>
+        <LegalList>
+          <LegalListItem>
+            Службам доставки «Нова Пошта» та «Укрпошта» — для доставки посилок.
+          </LegalListItem>
+          <LegalListItem>
+            Платіжному сервісу monobank (MonoPay) та банкам — для проведення
+            оплати.
+          </LegalListItem>
+          <LegalListItem>
+            CRM-системі KeyCRM — для обробки та обліку замовлень.
+          </LegalListItem>
+          <LegalListItem>
+            Нашим працівникам через робочий чат у Telegram — сповіщення про нові
+            замовлення, звернення та відгуки.
+          </LegalListItem>
+          <LegalListItem>
+            Сервісу Resend — для надсилання службових листів.
+          </LegalListItem>
+          <LegalListItem>
+            Хостингу та базі даних (Vercel, Neon, сервери в ЄС) — для роботи
+            Сайту та зберігання кабінетів і замовлень.
+          </LegalListItem>
+          <LegalListItem>
+            Google та Meta — для входу через ці сервіси (розділ 4), аналітики та
+            реклами (розділ 5).
+          </LegalListItem>
+          <LegalListItem>
+            Державним органам — лише у випадках, передбачених законом.
+          </LegalListItem>
+        </LegalList>
+      </LegalSection>
+
+      <LegalSection title="4. Вхід через Google або Facebook">
+        <LegalText>
+          Ви можете створити кабінет або увійти до нього за допомогою облікового
+          запису Google чи Facebook. У такому разі ми отримуємо від відповідного
+          сервісу лише базові дані профілю, на передачу яких ви погоджуєтесь у
+          вікні Google або Facebook, і технічні токени входу:
+        </LegalText>
+        <LegalList>
+          <LegalListItem>ваше ім&apos;я;</LegalListItem>
+          <LegalListItem>адресу електронної пошти;</LegalListItem>
+          <LegalListItem>посилання на фото профілю;</LegalListItem>
+          <LegalListItem>
+            ідентифікатор вашого облікового запису в цьому сервісі;
+          </LegalListItem>
+          <LegalListItem>
+            технічні токени входу, які видає сервіс. Вони зберігаються в нашій
+            базі даних, не використовуються для доступу до ваших даних у Google
+            чи Facebook і видаляються разом із кабінетом.
+          </LegalListItem>
+        </LegalList>
+        <LegalText>
+          Ці дані використовуються лише для того, щоб створити ваш кабінет,
+          впізнавати вас під час входу та підставляти ім&apos;я і email в
+          замовлення. Ми не отримуємо ваш пароль від Google чи Facebook, не
+          отримуємо доступу до ваших контактів, листів, публікацій чи інших
+          даних, нічого не публікуємо від вашого імені, не продаємо ці дані та
+          не використовуємо їх для реклами.
+        </LegalText>
+        <LegalText>
+          Використання та передача інформації, отриманої від API Google,
+          відповідає{" "}
+          <LegalLink href="https://developers.google.com/terms/api-services-user-data-policy">
+            Політиці щодо даних користувачів сервісів Google API
+          </LegalLink>
+          , зокрема вимогам обмеженого використання (Limited Use).
+        </LegalText>
+        <LegalText>
+          Ви можете будь-коли відкликати доступ Glimmer у налаштуваннях{" "}
+          <LegalLink href="https://myaccount.google.com/connections">
+            облікового запису Google
+          </LegalLink>{" "}
+          або{" "}
+          <LegalLink href="https://www.facebook.com/settings?tab=applications">
+            Facebook
+          </LegalLink>
+          . Відкликання доступу не видаляє ваш кабінет — як його видалити,
+          описано на сторінці{" "}
+          <LegalLink href={ROUTES.dataDeletion}>«Видалення даних»</LegalLink>.
+        </LegalText>
+      </LegalSection>
+
+      <LegalSection title="5. Файли cookie, аналітика та реклама">
+        <LegalText>Сайт використовує:</LegalText>
+        <LegalList>
+          <LegalListItem>
+            <b>Необхідні cookie</b> — для входу в кабінет і захисту сесії. Без
+            них кабінет не працює.
+          </LegalListItem>
+          <LegalListItem>
+            <b>Google Analytics 4 та Google Tag Manager</b> — статистика
+            відвідувань: які сторінки переглядають, з якого пристрою та джерела
+            приходять.
+          </LegalListItem>
+          <LegalListItem>
+            <b>Google Ads</b> — вимірювання ефективності реклами та показ
+            реклами відвідувачам Сайту. Після оформлення замовлення Google Ads
+            отримує його номер, склад і суму, а також ваші email і номер
+            телефону — у захешованому (незворотно зашифрованому) вигляді, для
+            зіставлення замовлення з переглянутою рекламою (розширені
+            конверсії).
+          </LegalListItem>
+          <LegalListItem>
+            <b>Meta Pixel</b> (Facebook, Instagram) — вимірювання ефективності
+            реклами. Meta отримує лише факт подій: перегляд сторінки, додавання
+            до кошика, початок оформлення та покупка — без складу, суми чи ваших
+            контактних даних.
+          </LegalListItem>
+          <LegalListItem>
+            Google і Meta також отримують ідентифікатори cookie вашого браузера.
+          </LegalListItem>
+        </LegalList>
+        <LegalText>
+          Google та Meta обробляють ці дані відповідно до власних політик
+          конфіденційності. Ви можете заблокувати або видалити cookie у
+          налаштуваннях браузера, а також керувати рекламою в налаштуваннях{" "}
+          <LegalLink href="https://myadcenter.google.com">Google</LegalLink> і{" "}
+          <LegalLink href="https://www.facebook.com/adpreferences">
+            Meta
+          </LegalLink>
+          . Блокування необхідних cookie унеможливить вхід до кабінету.
+        </LegalText>
+      </LegalSection>
+
+      <LegalSection title="6. Строк зберігання">
+        <LegalList>
+          <LegalListItem>
+            Дані кабінету та збережені дані для доставки — доки існує кабінет.
+          </LegalListItem>
+          <LegalListItem>
+            Сесії входу — до 30 днів або до виходу з кабінету.
+          </LegalListItem>
+          <LegalListItem>
+            Дані замовлень — протягом строків, встановлених законодавством
+            України (зокрема податковим і бухгалтерським), але не довше, ніж це
+            потрібно для цілей обробки.
+          </LegalListItem>
+          <LegalListItem>
+            Звернення та відгуки — доки вони потрібні для відповіді або
+            опубліковані на Сайті.
+          </LegalListItem>
+        </LegalList>
+      </LegalSection>
+
+      <LegalSection title="7. Видалення даних">
+        <LegalText>
+          Якщо у вас є кабінет, ви можете видалити його самостійно на сторінці{" "}
+          <LegalLink href={ROUTES.accountProfile}>«Мої дані»</LegalLink> →
+          «Видалити кабінет». Разом із кабінетом одразу видаляються ваші сесії,
+          зв&apos;язок з Google чи Facebook, збережені дані для доставки та
+          копії ваших замовлень у кабінеті.
+        </LegalText>
+        <LegalText>
+          Записи про вже оформлені замовлення в нашій системі обліку замовлень
+          (KeyCRM) зберігаються протягом строків, встановлених законом. Якщо ви
+          хочете видалити й ці дані в межах, які дозволяє закон, або у вас немає
+          кабінету — напишіть нам. Детальна інструкція — на сторінці{" "}
+          <LegalLink href={ROUTES.dataDeletion}>«Видалення даних»</LegalLink>.
+        </LegalText>
+      </LegalSection>
+
+      <LegalSection title="8. Захист даних">
+        <LegalText>
+          Сайт працює через захищене з&apos;єднання HTTPS. Паролі зберігаються у
+          вигляді хешу, доступ до даних мають лише працівники, яким він потрібен
+          для виконання замовлень, та сервіси, перелічені в розділі 3.
+        </LegalText>
+      </LegalSection>
+
+      <LegalSection title="9. Ваші права">
+        <LegalText>
+          Відповідно до статті 8 Закону України «Про захист персональних даних»
+          ви маєте право:
+        </LegalText>
+        <LegalList>
+          <LegalListItem>
+            знати, які ваші дані ми обробляємо, з якою метою і кому їх
+            передаємо;
+          </LegalListItem>
+          <LegalListItem>
+            вимагати виправлення, оновлення або видалення своїх даних;
+          </LegalListItem>
+          <LegalListItem>
+            відкликати згоду на обробку даних (зокрема доступ, наданий через
+            Google чи Facebook);
+          </LegalListItem>
+          <LegalListItem>
+            подати скаргу Уповноваженому Верховної Ради України з прав людини
+            або до суду.
+          </LegalListItem>
+        </LegalList>
+      </LegalSection>
+
+      <LegalSection title="10. Діти">
+        <LegalText>
+          Сайт не призначений для збору даних дітей віком до 14 років. Якщо ви
+          вважаєте, що дитина передала нам свої дані, напишіть нам — ми їх
+          видалимо.
+        </LegalText>
+      </LegalSection>
+
+      <LegalSection title="11. Зміни до політики">
+        <LegalText>
+          Ми можемо оновлювати цю Політику. Нова редакція діє з дати, зазначеної
+          вгорі сторінки. Користування Сайтом після цього означає згоду з новою
+          редакцією. Умови користування Сайтом та кабінетом викладено в{" "}
+          <LegalLink href={ROUTES.terms}>Угоді користувача</LegalLink>, умови
+          купівлі — у{" "}
+          <LegalLink href={ROUTES.publicContract}>
+            Публічному договорі
+          </LegalLink>
+          .
+        </LegalText>
+      </LegalSection>
+
+      <LegalSection title="12. Контакти">
+        <LegalText>
+          З будь-яких питань щодо ваших персональних даних звертайтеся до нас за
+          контактами, наведеними вгорі сторінки.
+        </LegalText>
+      </LegalSection>
+    </LegalDocument>
   );
 }

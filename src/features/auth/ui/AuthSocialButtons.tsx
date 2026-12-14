@@ -17,7 +17,8 @@ import AuthTextLink from "./AuthTextLink";
 
 /**
  * "Continue with Google / Facebook" and the "or" divider above the email
- * form. Both buttons wait while one sign-in starts, so two can never race.
+ * form. The registration screen carries the consent line (AuthSignUpForm).
+ * Both buttons wait while one sign-in starts, so two can never race.
  * The signed-in hint is saved for the page the provider returns to (see
  * saveSignedInHintForNextPage). Shows why the last attempt came back
  * without signing in.

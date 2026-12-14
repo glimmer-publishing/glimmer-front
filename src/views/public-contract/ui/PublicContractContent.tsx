@@ -2,7 +2,7 @@ import * as motion from "motion/react-client";
 import { fadeInAnimation } from "@/shared/lib/animation/animationVariants";
 import Container from "@/shared/ui/container/Container";
 import PublicContractBlock from "./PublicContractBlock";
-import { EMAIL_CLIENTS, PHONE } from "@/shared/config/constants";
+import { EMAIL_CLIENTS, LEGAL_ENTITY, PHONE } from "@/shared/config/constants";
 import { contactsPhoneRegex } from "@/shared/lib/text/regex";
 
 /**
@@ -108,13 +108,13 @@ export default function PublicContractContent() {
   const sellerData = [
     "ТОВ ГЛІММЕР",
     "IBAN UA763220010000026009700009879",
-    "ІПН/ЄДРПОУ 45591469",
+    `ІПН/ЄДРПОУ ${LEGAL_ENTITY.edrpou}`,
     "Акціонерне товариство УНІВЕРСАЛ БАНК",
     "МФО 322001",
     "ЄДРПОУ Банку 21133352",
     `Тел.: ${PHONE.replace(contactsPhoneRegex, "+38 ($1) $2 $3 $4")}`,
     `e-mail: ${EMAIL_CLIENTS}`,
-    `03179, Київ, вул. вул.Ушакова Миколи, буд. 1-Д`,
+    LEGAL_ENTITY.address,
   ];
 
   return (

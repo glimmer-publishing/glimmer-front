@@ -153,6 +153,27 @@ const sitemapConfig = {
         changefreq: "monthly",
         priority: 0.6,
       },
+      // The legal pages: keep in sync with ROUTES (src/shared/config/routes.ts).
+      {
+        loc: "/return-policy",
+        changefreq: "monthly",
+        priority: 0.6,
+      },
+      {
+        loc: "/privacy-policy",
+        changefreq: "monthly",
+        priority: 0.5,
+      },
+      {
+        loc: "/terms",
+        changefreq: "monthly",
+        priority: 0.5,
+      },
+      {
+        loc: "/data-deletion",
+        changefreq: "monthly",
+        priority: 0.5,
+      },
     ];
 
     const staticPaths = await Promise.all(

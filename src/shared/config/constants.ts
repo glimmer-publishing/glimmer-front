@@ -33,6 +33,17 @@ export const EMAIL_AUTHORS = "rights@glimmer.com.ua";
 /* Email for publishing partners. */
 export const EMAIL_COOPERATION = "publishing@glimmer.com.ua";
 
+/**
+ * The seller behind the site, as the legal pages and contacts name it.
+ * The public contract adds the bank details it alone needs.
+ */
+export const LEGAL_ENTITY = {
+  fullName: "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «ГЛІММЕР»",
+  shortName: "ТОВ «ГЛІММЕР»",
+  edrpou: "45591469",
+  address: "03179, м. Київ, вул. Ушакова Миколи, буд. 1-Д",
+};
+
 /* KeyCRM's REST API. */
 export const CRM_API_URL = "https://openapi.keycrm.app/v1";
 

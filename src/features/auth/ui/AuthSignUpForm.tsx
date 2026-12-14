@@ -17,7 +17,7 @@ import { authErrorMessage } from "../lib/authErrors";
 import { signUpSchema, type SignUpValues } from "../model/schema";
 import { PASSWORD_LENGTH } from "@/shared/lib/form/fields";
 import AuthFormError from "./AuthFormError";
-import AuthTextLink from "./AuthTextLink";
+import AuthConsentNote from "./AuthConsentNote";
 
 /**
  * Registration with email and password, then the "confirm your email"
@@ -95,17 +95,7 @@ export default function AuthSignUpForm() {
           >
             Зареєструватися
           </MainButton>
-          <p className="text-[11px] lg:text-[12px] leading-[140%] text-placeholder text-center">
-            Реєструючись, ви погоджуєтесь з{" "}
-            <AuthTextLink href="/public-contract">
-              публічним договором
-            </AuthTextLink>{" "}
-            та{" "}
-            <AuthTextLink href="/privacy-policy">
-              політикою конфіденційності
-            </AuthTextLink>
-            .
-          </p>
+          <AuthConsentNote leadIn="Реєструючись" />
         </Form>
       )}
     </Formik>

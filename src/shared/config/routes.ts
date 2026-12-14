@@ -4,8 +4,8 @@
  * them out of the sitemap: keep that list in sync.
  *
  * TODO: migrate the other routes here as well (home, catalog, product,
- * author, series, favorites, checkout, confirmation, the info and legal
- * pages, and the API routes the browser calls). Today they are string
+ * author, series, favorites, checkout, confirmation, the info pages, and
+ * the API routes the browser calls). Today they are string
  * literals at each link or built by their entity's helpers (categoryHref,
  * productHref).
  */
@@ -26,4 +26,14 @@ export const ROUTES = {
   /* The account. */
   accountOrders: "/account/orders",
   accountProfile: "/account/profile",
+  /**
+   * The legal pages. Google's OAuth consent screen and the Meta app
+   * settings link to privacyPolicy, terms and dataDeletion: moving one
+   * means updating those consoles too.
+   */
+  privacyPolicy: "/privacy-policy",
+  terms: "/terms",
+  dataDeletion: "/data-deletion",
+  publicContract: "/public-contract",
+  returnPolicy: "/return-policy",
 } as const;

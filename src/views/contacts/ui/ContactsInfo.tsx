@@ -2,9 +2,11 @@ import PageTitle from "@/shared/ui/titles/PageTitle";
 import SectionDescription from "@/shared/ui/section-description/SectionDescription";
 import Container from "@/shared/ui/container/Container";
 import ContactsList from "./ContactsList";
+import ContactsLegal from "./ContactsLegal";
 
 /**
- * The contacts page heading, intro and contact list.
+ * The contacts page heading, intro, contact list and the seller's legal
+ * details.
  */
 export default function ContactsInfo() {
   return (
@@ -19,6 +21,7 @@ export default function ContactsInfo() {
           </SectionDescription>
         </div>
         <ContactsList />
+        <ContactsLegal />
       </Container>
     </section>
   );
