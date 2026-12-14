@@ -13,7 +13,6 @@ export default function FooterNavMenu() {
     { title: "Публічний договір", link: ROUTES.publicContract },
     { title: "Угода користувача", link: ROUTES.terms },
     { title: "Політика конфіденційності", link: ROUTES.privacyPolicy },
-    { title: "Видалення даних", link: ROUTES.dataDeletion },
   ];
 
   return (
