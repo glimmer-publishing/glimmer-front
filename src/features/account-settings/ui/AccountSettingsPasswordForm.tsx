@@ -19,18 +19,32 @@ const INITIAL_VALUES: ChangePasswordValues = {
   passwordRepeat: "",
 };
 
+type AccountSettingsPasswordFormProps = {
+  /**
+   * True for an account created with Google or Facebook: it has no
+   * password to change, so the form is shown disabled with a note.
+   */
+  isDisabled?: boolean;
+};
+
 /**
  * Changes the password. Every other device is signed out; this one stays
  * signed in. Closing the "saved" pop-up reloads the page, so the fields
  * come back clean (no browser autofill highlight, no "required" errors).
  */
-export default function AccountSettingsPasswordForm() {
+export default function AccountSettingsPasswordForm({
+  isDisabled = false,
+}: AccountSettingsPasswordFormProps) {
   const [isSaved, setIsSaved] = useState(false);
 
   return (
     <AccountSettingsSection
       title="Пароль"
-      description="Після зміни пароля на інших пристроях потрібно буде увійти знову."
+      description={
+        isDisabled
+          ? "Кабінет створено через Google або Facebook, тому пароля в ньому немає і змінити його не можна."
+          : "Після зміни пароля на інших пристроях потрібно буде увійти знову."
+      }
     >
       <Formik
         initialValues={INITIAL_VALUES}
@@ -57,42 +71,47 @@ export default function AccountSettingsPasswordForm() {
         }}
       >
         {({ errors, touched, status, isSubmitting }) => (
-          <Form className="flex flex-col gap-5 md:max-w-[420px]" noValidate>
-            <FormPasswordInput
-              fieldName="currentPassword"
-              placeholder="Поточний пароль"
-              isRequired
-              errors={errors}
-              touched={touched}
-            />
-            <FormPasswordInput
-              fieldName="password"
-              placeholder="Новий пароль"
-              isRequired
-              errors={errors}
-              touched={touched}
-            />
-            <FormPasswordInput
-              fieldName="passwordRepeat"
-              placeholder="Повторіть новий пароль"
-              isRequired
-              errors={errors}
-              touched={touched}
-            />
-            {!!status && (
-              <p role="alert" className="text-[12px] text-accent">
-                {status}
-              </p>
-            )}
-            <MainButton
-              type="submit"
-              className="h-[45px] md:w-[220px]"
-              disabled={isSubmitting}
-              isLoading={isSubmitting}
-              loadingText="Збереження..."
+          <Form noValidate>
+            <fieldset
+              disabled={isDisabled}
+              className="flex flex-col gap-5 md:max-w-[420px] disabled:opacity-60"
             >
-              Змінити пароль
-            </MainButton>
+              <FormPasswordInput
+                fieldName="currentPassword"
+                placeholder="Поточний пароль"
+                isRequired
+                errors={errors}
+                touched={touched}
+              />
+              <FormPasswordInput
+                fieldName="password"
+                placeholder="Новий пароль"
+                isRequired
+                errors={errors}
+                touched={touched}
+              />
+              <FormPasswordInput
+                fieldName="passwordRepeat"
+                placeholder="Повторіть новий пароль"
+                isRequired
+                errors={errors}
+                touched={touched}
+              />
+              {!!status && (
+                <p role="alert" className="text-[12px] text-accent">
+                  {status}
+                </p>
+              )}
+              <MainButton
+                type="submit"
+                className="h-[45px] md:w-[220px]"
+                disabled={isSubmitting}
+                isLoading={isSubmitting}
+                loadingText="Збереження..."
+              >
+                Змінити пароль
+              </MainButton>
+            </fieldset>
           </Form>
         )}
       </Formik>

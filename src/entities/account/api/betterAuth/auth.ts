@@ -1,6 +1,7 @@
 import "server-only";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
+import type { SocialProviders } from "better-auth/social-providers";
 import { createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { after } from "next/server";
@@ -11,13 +12,17 @@ import { serverEnv } from "@/shared/config/serverEnv";
 import { deleteUnverifiedUser } from "../db/deleteUnverifiedUser";
 import { sendResetPasswordLetter } from "../email/sendResetPasswordLetter";
 import { sendVerificationLetter } from "../email/sendVerificationLetter";
+import { toVerificationLandingLink } from "../../lib/verificationLink";
 import { PASSWORD_LENGTH } from "@/shared/lib/form/fields";
+import { ROUTES } from "@/shared/config/routes";
+import type { SocialProvider } from "../../model/types";
 
 /**
- * Accounts: Better Auth with email and password over the Neon database. The
- * configured instance is this slice's client for its own auth system: the
- * repositories in this folder call it, and route handlers reach it only
- * through the authRouteHandlers service.
+ * Accounts: Better Auth with email and password, Google and Facebook, over
+ * the Neon database. The configured instance is this
+ * slice's client for its own auth system: the repositories in this folder
+ * call it, and route handlers reach it only through the authRouteHandlers
+ * service.
  */
 
 /* Seconds. */
@@ -50,9 +55,37 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true,
     expiresIn: DAY,
     sendVerificationEmail: async ({ user, url }) => {
-      await sendVerificationLetter(user.email, url);
+      await sendVerificationLetter(user.email, toVerificationLandingLink(url));
     },
   },
+  /**
+   * "Continue with Google / Facebook". Neither gives a session to an email
+   * that is not confirmed: a new account whose provider does not vouch for
+   * its email (Facebook never does) gets our confirmation letter first, the
+   * same as a password sign-up. An existing account is joined only when
+   * the provider vouches for the email and the account's own email is
+   * confirmed (Better Auth's defaults), so Google joins it and Facebook asks
+   * the customer to sign in the way they registered. The account's name is
+   * the first name, as the profile form saves it. `satisfies` keeps the
+   * providers here and the SocialProvider type the same list.
+   */
+  socialProviders: {
+    google: {
+      clientId: serverEnv.google.clientId,
+      clientSecret: serverEnv.google.clientSecret,
+      prompt: "select_account",
+      requireEmailVerification: true,
+      mapProfileToUser: (profile) => ({ name: profile.given_name ?? "" }),
+    },
+    facebook: {
+      clientId: serverEnv.facebook.clientId,
+      clientSecret: serverEnv.facebook.clientSecret,
+      requireEmailVerification: true,
+      mapProfileToUser: (profile) => ({
+        name: profile.name?.split(/\s+/)[0] ?? "",
+      }),
+    },
+  } satisfies SocialProviders & Record<SocialProvider, unknown>,
   user: {
     /**
      * Deleting goes through features/account-settings' deleteAccount, which
@@ -77,6 +110,12 @@ export const auth = betterAuth({
    * included.
    */
   rateLimit: { enabled: false },
+  /**
+   * OAuth callback failures that cannot return to the screen they started
+   * from (a refreshed or replayed callback) go to sign-in with `?error=`,
+   * not Better Auth's own English page.
+   */
+  onAPIError: { errorURL: ROUTES.signIn },
   advanced: {
     ipAddress: {
       /* Set by Vercel itself, never by the client. */

@@ -16,12 +16,19 @@ nextEnv.loadEnvConfig(process.cwd());
 const vercelEnv = process.env.VERCEL_ENV || process.env.NEXT_PUBLIC_VERCEL_ENV;
 const isProduction = vercelEnv === "production";
 
-/* Needed in every environment: accounts, the order mirror, letter links. */
+/**
+ * Needed in every environment: accounts, the order mirror, letter links,
+ * and the OAuth apps of "Continue with Google / Facebook".
+ */
 const REQUIRED = [
   "DATABASE_URL",
   "BETTER_AUTH_SECRET",
   "BETTER_AUTH_URL",
   "NEXT_PUBLIC_SITE_URL",
+  "GOOGLE_CLIENT_ID",
+  "GOOGLE_CLIENT_SECRET",
+  "FACEBOOK_CLIENT_ID",
+  "FACEBOOK_CLIENT_SECRET",
 ];
 
 /**

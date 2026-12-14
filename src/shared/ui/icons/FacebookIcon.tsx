@@ -14,7 +14,7 @@ export default function FacebookIcon({ className }: FacebookIconProps) {
       height="33"
       viewBox="0 0 32 33"
       fill="none"
-      aria-label="facebook icon"
+      aria-hidden="true"
       className={className}
     >
       <path

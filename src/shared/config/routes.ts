@@ -12,7 +12,6 @@
 export const ROUTES = {
   /* Sign-in and registration. */
   signIn: "/login",
-  facebookEmail: "/login/facebook",
   signUp: "/register",
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",

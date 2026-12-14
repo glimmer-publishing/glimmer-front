@@ -33,21 +33,21 @@ export const authErrorMessage = (error: AuthClientError) => {
 };
 
 /**
- * The `next` path to return to after sign-in, when it resolves to this
- * site; anything that would leave it ("//host", "/\\host", a tab or newline
- * the URL parser drops, another scheme) is ignored. Resolved the way the
- * router will resolve it, then compared by origin.
+ * Why "Continue with Google / Facebook" came back without signing in (the
+ * `?error=` Better Auth adds), as the customer reads it. Nothing when they
+ * cancelled at the provider themselves.
  */
-export const safeNextPath = (search: string) => {
-  const next = new URLSearchParams(search).get("next");
-  if (!next || !next.startsWith("/")) return null;
-
-  try {
-    const url = new URL(next, window.location.origin);
-    return url.origin === window.location.origin
-      ? `${url.pathname}${url.search}${url.hash}`
-      : null;
-  } catch {
-    return null;
+export const socialSignInErrorMessage = (code: string) => {
+  switch (code) {
+    case "access_denied":
+      return null;
+    case "email_not_verified":
+      return "Підтвердіть пошту: ми надіслали лист на адресу з вашого профілю. Кабінет відкриється після переходу за посиланням з листа.";
+    case "email_not_found":
+      return "Профіль не передав нам електронну пошту, а без неї ми не зможемо показати ваші замовлення. Зареєструйтесь через пошту.";
+    case "account_not_linked":
+      return "Кабінет із цією поштою вже є. Увійдіть так, як реєструвалися: паролем або через Google.";
+    default:
+      return "Не вдалося увійти. Спробуйте ще раз або скористайтеся поштою.";
   }
 };

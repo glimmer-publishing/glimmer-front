@@ -5,7 +5,7 @@ import AuthSocialButtons from "@/features/auth/ui/AuthSocialButtons";
 import AuthTextLink from "@/features/auth/ui/AuthTextLink";
 
 /**
- * /register: email and password (Google and Facebook while enabled).
+ * /register: email and password, Google and Facebook.
  */
 export default function SignUpView() {
   return (

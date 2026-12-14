@@ -28,11 +28,7 @@ export const resetPasswordSchema = yup.object({
   passwordRepeat: passwordRepeatField(),
 });
 
-/* The email a Facebook customer gives when Facebook shares none. */
-export const facebookEmailSchema = yup.object({ email: emailField() });
-
 export type SignInValues = yup.InferType<typeof signInSchema>;
 export type SignUpValues = yup.InferType<typeof signUpSchema>;
 export type ForgotPasswordValues = yup.InferType<typeof forgotPasswordSchema>;
 export type ResetPasswordValues = yup.InferType<typeof resetPasswordSchema>;
-export type FacebookEmailValues = yup.InferType<typeof facebookEmailSchema>;

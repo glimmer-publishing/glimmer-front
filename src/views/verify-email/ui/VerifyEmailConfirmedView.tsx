@@ -5,6 +5,8 @@ import AuthResendForm from "@/features/auth/ui/AuthResendForm";
 type VerifyEmailConfirmedViewProps = {
   /* Better Auth's error code when the link failed (TOKEN_EXPIRED, …). */
   error: string | null;
+  /* Where a Google or Facebook sign-up was headed, unchecked. */
+  next: string | null;
 };
 
 /**
@@ -14,6 +16,7 @@ type VerifyEmailConfirmedViewProps = {
  */
 export default function VerifyEmailConfirmedView({
   error,
+  next,
 }: VerifyEmailConfirmedViewProps) {
   if (error) {
     return (
@@ -31,7 +34,7 @@ export default function VerifyEmailConfirmedView({
 
   return (
     <AuthCard title="Вітаємо в Glimmer!">
-      <AuthEmailConfirmed />
+      <AuthEmailConfirmed next={next} />
     </AuthCard>
   );
 }

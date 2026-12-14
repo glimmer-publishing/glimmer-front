@@ -2,8 +2,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAccountSession } from "@/entities/account/hooks/useAccountSession";
-import { ROUTES } from "@/shared/config/routes";
-import { safeNextPath } from "../lib/authErrors";
+import { postSignInPath } from "../lib/nextPath";
 
 /**
  * Sends a visitor whose session is confirmed away from the sign-in and
@@ -17,8 +16,6 @@ export const useRedirectSignedIn = () => {
 
   useEffect(() => {
     if (!user) return;
-    router.replace(
-      safeNextPath(window.location.search) ?? ROUTES.accountOrders
-    );
+    router.replace(postSignInPath());
   }, [user, router]);
 };

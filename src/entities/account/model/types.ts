@@ -35,3 +35,6 @@ export type CurrentAccount =
   /* Signed in, email not confirmed yet (sign-in normally prevents this). */
   | { state: "unverified"; email: string }
   | { state: "signedIn"; user: AccountUser };
+
+/* A provider of "Continue with …" sign-in. */
+export type SocialProvider = "google" | "facebook";

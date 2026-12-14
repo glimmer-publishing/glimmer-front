@@ -91,6 +91,25 @@ export const useSignedInHintStore = create<SignedInHintState>()(
 );
 
 /**
+ * Saves the signed-in hint for the next page load only, leaving this page's
+ * state alone: called just before leaving for Google or Facebook. Setting
+ * it here would start a session check at once, find no session yet and
+ * clear it again. The page the provider returns to reads it and checks the
+ * session then, which also clears it after a failed or abandoned attempt.
+ */
+export const saveSignedInHintForNextPage = () => {
+  const { name, storage } = useSignedInHintStore.persist.getOptions();
+  try {
+    void storage?.setItem(name as string, {
+      state: { signedIn: true },
+      version: 0,
+    });
+  } catch (error) {
+    console.warn("Account storage unavailable:", error);
+  }
+};
+
+/**
  * Reads both stores from storage. Idempotent; called on mount by the hooks
  * that use them. Storage that throws (private mode) leaves the defaults.
  */

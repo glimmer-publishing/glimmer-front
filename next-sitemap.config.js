@@ -93,7 +93,6 @@ const sitemapConfig = {
   exclude: [
     "/api/*",
     "/login",
-    "/login/*",
     "/register",
     "/forgot-password",
     "/reset-password",

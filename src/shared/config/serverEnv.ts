@@ -56,4 +56,16 @@ export const serverEnv = {
    * to KeyCRM.
    */
   keycrmWebhookSecret: process.env.KEYCRM_WEBHOOK_SECRET,
+  /**
+   * The OAuth apps of "Continue with Google / Facebook", one of each shared
+   * by every environment (their redirect URIs list every host). Required.
+   */
+  google: {
+    clientId: process.env.GOOGLE_CLIENT_ID as string,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+  },
+  facebook: {
+    clientId: process.env.FACEBOOK_CLIENT_ID as string,
+    clientSecret: process.env.FACEBOOK_CLIENT_SECRET as string,
+  },
 } as const;

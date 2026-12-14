@@ -1,6 +1,7 @@
 import { ROUTES } from "@/shared/config/routes";
 import { requireAccount } from "@/entities/account/api/requireAccount";
 import { getAccountProfile } from "@/entities/account/api/getAccountProfile";
+import { hasPassword } from "@/entities/account/api/hasPassword";
 import AccountSettingsDelete from "@/features/account-settings/ui/AccountSettingsDelete";
 import AccountSettingsDetailsForm from "@/features/account-settings/ui/AccountSettingsDetailsForm";
 import AccountSettingsPasswordForm from "@/features/account-settings/ui/AccountSettingsPasswordForm";
@@ -11,13 +12,17 @@ import AuthSignOut from "@/features/auth/ui/AuthSignOut";
 
 /**
  * /account/profile: the saved checkout details (with checkout's own
- * delivery fields), the password and, at the very bottom, deleting the
+ * delivery fields), the password (disabled for an account without one)
+ * and, at the very bottom, deleting the
  * account. Reads the session, so the route is dynamic.
  */
 export default async function AccountProfileView() {
   const user = await requireAccount(ROUTES.accountProfile);
   await setUpVerifiedAccount(user);
-  const profile = await getAccountProfile(user);
+  const [profile, canChangePassword] = await Promise.all([
+    getAccountProfile(user),
+    hasPassword(user.id),
+  ]);
 
   return (
     <AccountShell signOut={<AuthSignOut />}>
@@ -29,7 +34,7 @@ export default async function AccountProfileView() {
           profile={profile}
           deliveryFields={<PickDelivery />}
         />
-        <AccountSettingsPasswordForm />
+        <AccountSettingsPasswordForm isDisabled={!canChangePassword} />
         <AccountSettingsDelete />
       </div>
     </AccountShell>

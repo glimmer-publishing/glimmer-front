@@ -201,6 +201,13 @@ directly.
 Added 2026-12-01 (task 017). Email and password accounts with Better Auth,
 over Neon Postgres through Drizzle (`drizzle-orm/neon-http`).
 
+"Continue with Google / Facebook" (added 2026-12-14) is always on: the
+`GOOGLE_CLIENT_*` and `FACEBOOK_CLIENT_*` variables are required in every
+environment (`scripts/check-env.mjs`). An email the provider does not vouch for
+(always the case with Facebook) gets our confirmation letter before any
+session, and an existing account is joined only by a provider that vouches
+for the email (Google). OAuth callback: `/api/auth/callback/<provider>`.
+
 - **Database:** `shared/api/db/schema.ts` (Better Auth's tables, then
   `customer_profile`, `customer_order`, `customer_order_line`), migrations in
   `drizzle/` (`npm run db:generate`, applied per Neon branch by the human
@@ -226,9 +233,9 @@ over Neon Postgres through Drizzle (`drizzle-orm/neon-http`).
     browser call in `api/http/` (`signIn`, `signUp`, `signOut`,
     `setNewPassword`, …), sign-out (`AuthSignOut`, the account shell's slot),
     the signed-in hint (set with the store's `setSignedIn` after a
-    password sign-in, a confirmed email, or before the Google redirect), and
-    `api/setUpVerifiedAccount.ts`, which composes the order and account
-    entities once per verified account.
+    password sign-in, a confirmed email, or before a Google or Facebook
+    redirect), and `api/setUpVerifiedAccount.ts`, which composes the order
+    and account entities once per verified account.
   - `features/account-settings`: profile save and `deleteAccount` (which
     deletes the account's order copies, then the account), both server
     actions.

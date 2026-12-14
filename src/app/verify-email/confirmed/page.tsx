@@ -8,18 +8,22 @@ export const metadata: Metadata = {
 };
 
 type PageProps = {
-  searchParams: Promise<{ error?: string | string[] }>;
+  searchParams: Promise<{
+    error?: string | string[];
+    next?: string | string[];
+  }>;
 };
 
 /**
  * /verify-email/confirmed: where the confirmation link lands, with
- * `?error=` when it failed.
+ * `?error=` when it failed and `?next=` to go on to.
  */
 export default async function Page({ searchParams }: PageProps) {
-  const { error } = await searchParams;
+  const { error, next } = await searchParams;
   return (
     <VerifyEmailConfirmedView
       error={typeof error === "string" ? error : null}
+      next={typeof next === "string" ? next : null}
     />
   );
 }

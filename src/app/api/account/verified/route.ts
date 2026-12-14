@@ -9,11 +9,14 @@ import { ROUTES } from "@/shared/config/routes";
  * customer in, or added `?error=…`. On success the account is set up (its
  * orders pulled once and its details seeded, see setUpVerifiedAccount);
  * either way the customer goes on to /verify-email/confirmed, with the
- * error passed along.
+ * error and the `?next=` of a Google or Facebook sign-up passed along
+ * (that page checks `next` before using it).
  */
 export async function GET(request: NextRequest) {
   const error = request.nextUrl.searchParams.get("error");
+  const next = request.nextUrl.searchParams.get("next");
   const target = new URL(ROUTES.emailConfirmed, request.nextUrl);
+  if (next) target.searchParams.set("next", next);
 
   if (error) {
     target.searchParams.set("error", error);

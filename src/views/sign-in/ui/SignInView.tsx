@@ -4,7 +4,7 @@ import AuthSocialButtons from "@/features/auth/ui/AuthSocialButtons";
 import SignInFooter from "./SignInFooter";
 
 /**
- * /login: email and password (Google and Facebook while enabled).
+ * /login: email and password, Google and Facebook.
  */
 export default function SignInView() {
   return (

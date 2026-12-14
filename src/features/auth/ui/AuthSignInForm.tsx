@@ -12,7 +12,8 @@ import {
 import FormInput from "@/shared/ui/form/FormInput";
 import FormPasswordInput from "@/shared/ui/form/FormPasswordInput";
 import MainButton from "@/shared/ui/main-button/MainButton";
-import { authErrorMessage, safeNextPath } from "../lib/authErrors";
+import { authErrorMessage } from "../lib/authErrors";
+import { postSignInPath } from "../lib/nextPath";
 import { signInSchema, type SignInValues } from "../model/schema";
 import AuthFormError from "./AuthFormError";
 import AuthTextLink from "./AuthTextLink";
@@ -52,9 +53,7 @@ export default function AuthSignInForm() {
         }
 
         setSignedIn(true);
-        router.push(
-          safeNextPath(window.location.search) ?? ROUTES.accountOrders
-        );
+        router.push(postSignInPath());
         router.refresh();
       }}
     >
