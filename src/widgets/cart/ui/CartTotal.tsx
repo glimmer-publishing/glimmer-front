@@ -45,9 +45,17 @@ export default function CartTotal({
             {formatHryvnia(quote?.promoDiscountTotal ?? 0)}&nbsp;грн
           </p>
         </div>
-        <p className="text-[10px] lg:text-[12px] font-normal leading-[120%] text-black/60">
-          Безкоштовна доставка від {formatHryvnia(FREE_DELIVERY_FROM)} грн
-        </p>
+        <div className="flex flex-row flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[10px] lg:text-[12px] font-normal leading-[120%] text-black/60">
+          <p>
+            Безкоштовна доставка від {formatHryvnia(FREE_DELIVERY_FROM)} грн
+          </p>
+          {variant === "cart" && quote?.promo && (
+            <p>
+              Промокод {quote.promo.code} застосовано (−
+              {quote.promo.discountPercent}%)
+            </p>
+          )}
+        </div>
         {action}
       </div>
     </>
