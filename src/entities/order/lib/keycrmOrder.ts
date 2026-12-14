@@ -24,22 +24,49 @@ import { parseKeyCrmProductName } from "./keycrmProductName";
  */
 
 /**
- * KeyCRM status ids, per the agreed table. TODO(017): fill in the ids from
- * KeyCRM (Налаштування → Статуси, or GET /order/status) before release:
- * - Прийнято (new), Очікує передоплату → "accepted"
- * - Створена накладна → "packing"
- * - У дорозі, У відділенні → "shipped"
- * - Повертається → "returning"
- * - Виконано (completed) → "received"
- * - Скасовано (canceled), Повернення прийнято → "canceled"
- * Until then every status falls back to its group (and is logged).
+ * KeyCRM status ids (GET /order/status, 2026-12-14) per the agreed table.
+ * The statuses KeyCRM has switched off are listed too, so an old order in
+ * one of them maps without a warning. A new status falls back to its group
+ * and is logged.
  */
-const STATUS_BY_ID: Record<number, CustomerOrderStatus> = {};
+const STATUS_BY_ID: Record<number, CustomerOrderStatus> = {
+  /* Новий, Прийнято, Очікування передоплати */
+  1: "accepted",
+  2: "accepted",
+  4: "accepted",
+  /**
+   * Створена накладна; off: Передано у виробництво, Виготовляється,
+   * Виготовлено
+   */
+  3: "packing",
+  5: "packing",
+  6: "packing",
+  7: "packing",
+  /* У дорозі, У відділенні; off: В дорозі (зовнішня служба) */
+  8: "shipped",
+  9: "shipped",
+  11: "shipped",
+  /* Повертається */
+  10: "returning",
+  /* Виконано */
+  12: "received",
+  /**
+   * Повернення прийнято, Скасовано; off: Некоректні дані, Недозвон, Немає в
+   * наявності, Купив в іншому місці, Не влаштувала доставка
+   */
+  18: "canceled",
+  19: "canceled",
+  13: "canceled",
+  14: "canceled",
+  15: "canceled",
+  16: "canceled",
+  17: "canceled",
+};
 
 /**
  * The fallback by KeyCRM's status group, for a status the table does not
- * name. KeyCRM's groups are, in order: new, approval, production, delivery,
- * completed, canceled.
+ * name. KeyCRM's groups are: 1 new, 2 agreement (Погодження), 3 manufacture,
+ * 4 delivery, 5 completed, 6 canceled.
  */
 const STATUS_BY_GROUP: Record<number, CustomerOrderStatus> = {
   1: "accepted",
