@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Breadcrumbs from "@/shared/ui/breadcrumbs/Breadcrumbs";
 import Container from "@/shared/ui/container/Container";
-import Loader from "@/shared/ui/loader/Loader";
 import MarqueeLine from "@/shared/ui/marquee-line/MarqueeLine";
 import SectionDescription from "@/shared/ui/section-description/SectionDescription";
 import PageTitle from "@/shared/ui/titles/PageTitle";
@@ -31,8 +30,12 @@ export default function FavoritesView() {
             </SectionDescription>
           </div>
         </Container>
-        {/* useSearchParams needs a boundary on a static page. */}
-        <Suspense fallback={<Loader className="h-[460px] lg:h-[580px]" />}>
+        {/**
+         * useSearchParams needs a boundary on a static page. Its fallback is
+         * what the HTML shows until the page's script runs: empty space of
+         * the list's height, not a spinner (see FavoritesListing).
+         */}
+        <Suspense fallback={<div className="h-[460px] lg:h-[580px]" />}>
           <FavoritesListing />
         </Suspense>
       </section>

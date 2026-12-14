@@ -51,9 +51,14 @@ function FavoritesContent({
 export default function FavoritesListing() {
   // The page is static, so the browser is the edge: parse the URL here.
   const params = parseListingParams(useSearchParams());
-  const { listing, hasNone, isLoading, isError } =
+  const { listing, hasNone, isStarting, isLoading, isError } =
     useFetchFavoriteProducts(params);
 
+  /**
+   * Before localStorage is read the snapshots usually draw the list a moment
+   * later, so the space is kept empty rather than flashing a spinner.
+   */
+  if (isStarting) return <div className="h-[460px] lg:h-[580px]" />;
   if (isLoading) return <Loader className="h-[460px] lg:h-[580px]" />;
 
   return (

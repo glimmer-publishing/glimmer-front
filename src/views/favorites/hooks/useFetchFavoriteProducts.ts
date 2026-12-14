@@ -11,7 +11,9 @@ import type { ProductListingResponse } from "@/entities/product/model/types";
  * page's params. Until the server's listing arrives it is drawn from the
  * saved snapshots with the same filter, sort and paging, provided every
  * favorite has one; each listing that arrives refreshes them. hasNone is
- * true once the slugs are read and none is saved.
+ * true once the slugs are read and none is saved. isStarting covers the
+ * moment before the slugs are read from localStorage; isLoading only a real
+ * wait for the server, when no snapshot can stand in.
  */
 export const useFetchFavoriteProducts = (params: ListingParams) => {
   const { hydrated, slugs, snapshots, saveSnapshots } = useFavoriteSlugs();
@@ -37,7 +39,8 @@ export const useFetchFavoriteProducts = (params: ListingParams) => {
   return {
     listing: query.data?.listing ?? null,
     hasNone: hydrated && !slugs.length,
-    isLoading: !hydrated || (slugs.length > 0 && query.isPending),
+    isStarting: !hydrated,
+    isLoading: hydrated && slugs.length > 0 && query.isPending,
     isError: query.isError,
   };
 };
