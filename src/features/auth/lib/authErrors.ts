@@ -35,14 +35,13 @@ export const authErrorMessage = (error: AuthClientError) => {
 /**
  * Why "Continue with Google / Facebook" came back without signing in (the
  * `?error=` Better Auth adds), as the customer reads it. Nothing when they
- * cancelled at the provider themselves.
+ * cancelled at the provider themselves. An unconfirmed email
+ * (email_not_verified) is not an error here: it goes to /verify-email.
  */
 export const socialSignInErrorMessage = (code: string) => {
   switch (code) {
     case "access_denied":
       return null;
-    case "email_not_verified":
-      return "Підтвердіть пошту: ми надіслали лист на адресу з вашого профілю. Кабінет відкриється після переходу за посиланням з листа.";
     case "email_not_found":
       return "Профіль не передав нам електронну пошту, а без неї ми не зможемо показати ваші замовлення. Зареєструйтесь через пошту.";
     case "account_not_linked":

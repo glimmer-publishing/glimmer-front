@@ -17,7 +17,9 @@ import AuthTextLink from "./AuthTextLink";
  * What an unconfirmed account sees: right after sign-up, where the letter
  * went, with "send again" after a cooldown; after a sign-in attempt, that
  * the email is not confirmed yet, with "send" at once (nothing was sent).
- * Opened without a known address (a new tab), it asks for the email.
+ * Back from Google or Facebook, the letter went to the profile's email,
+ * which we do not know here, so a resend asks for it. Opened without a
+ * known address (a new tab), it asks for the email.
  */
 export default function AuthVerifyEmail() {
   const { pendingEmail, pendingReason, hydrated } = useAccountFlowStore();
@@ -25,6 +27,11 @@ export default function AuthVerifyEmail() {
   useEffect(rehydrateAccountStores, []);
 
   if (!hydrated) return null;
+  if (!pendingEmail && pendingReason === "social") {
+    return (
+      <AuthResendForm intro="Ми надіслали лист на пошту з вашого профілю. Перейдіть за посиланням у ньому, щоб активувати кабінет. Посилання діє 24 години. Лист не прийшов? Перевірте папку «Спам» або вкажіть цю пошту, і ми надішлемо його ще раз." />
+    );
+  }
   if (!pendingEmail) return <AuthResendForm />;
 
   return (

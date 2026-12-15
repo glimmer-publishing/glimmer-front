@@ -36,7 +36,9 @@ export default function Modal({
       px-5 md:px-6 py-4 md:py-8 overflow-y-auto bg-white md:rounded-[12px] scrollbar scrollbar-w-[3px] scrollbar-thumb-rounded-full 
       scrollbar-track-rounded-full scrollbar-thumb-transparent scrollbar-track-main popup-scroll ${className}`}
     >
-      <div className="flex justify-between items-center pb-4 border-b border-black/10">
+      <div
+        className={`flex justify-between items-center ${headerTitle ? "pb-4 border-b border-black/10" : ""}`}
+      >
         {!!headerTitle && (
           <h3 className="text-[14px] lg:text-[18px] font-medium leading-[120%]">
             {headerTitle}

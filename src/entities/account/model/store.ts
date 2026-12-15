@@ -3,10 +3,11 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 /**
- * Why /verify-email is shown: a letter was just sent (sign-up), or an
- * unconfirmed account tried to sign in and nothing was sent.
+ * Why /verify-email is shown: a letter was just sent (sign-up), an
+ * unconfirmed account tried to sign in and nothing was sent, or Google or
+ * Facebook came back with an email we sent a letter to but do not know.
  */
-export type PendingReason = "signUp" | "signIn";
+export type PendingReason = "signUp" | "signIn" | "social";
 
 /* The sign-up flow's state, kept for this browser tab. */
 type AccountFlowState = {
@@ -33,7 +34,7 @@ export const useAccountFlowStore = create<AccountFlowState>()(
       setPendingEmail: (email, reason) =>
         set({
           pendingEmail: email,
-          pendingReason: email ? (reason ?? null) : null,
+          pendingReason: reason ?? null,
         }),
     }),
     {

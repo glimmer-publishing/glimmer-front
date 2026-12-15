@@ -1,10 +1,11 @@
 "use client";
 
 import { ReactNode, Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ROUTES } from "@/shared/config/routes";
 import {
   saveSignedInHintForNextPage,
+  useAccountFlowStore,
   useSignedInHintStore,
 } from "@/entities/account/model/store";
 import type { SocialProvider } from "@/entities/account/model/types";
@@ -107,26 +108,29 @@ function AuthSocialButton({
 
 /**
  * Why the provider sent the customer back here without signing in, from
- * `?error=`, with the way out each case has: resending the confirmation
- * letter, or (for an email that already has a cabinet) resetting the
- * password or registering again when the registration was never finished.
+ * `?error=`, with the way out each case has. An unconfirmed email goes on
+ * to the confirmation screen, as a password sign-up does (the letter is
+ * already sent); an email that already has a cabinet gets resetting the
+ * password, or registering again when the registration was never finished.
  */
 function AuthSocialReturnError() {
+  const router = useRouter();
+  const setPendingEmail = useAccountFlowStore((state) => state.setPendingEmail);
   const error = useSearchParams().get("error");
-  const message = error && socialSignInErrorMessage(error);
+  const isUnconfirmed = error === "email_not_verified";
+
+  useEffect(() => {
+    if (!isUnconfirmed) return;
+    setPendingEmail(null, "social");
+    router.replace(ROUTES.verifyEmail);
+  }, [isUnconfirmed, setPendingEmail, router]);
+
+  const message = !isUnconfirmed && error && socialSignInErrorMessage(error);
   if (!message) return null;
 
   return (
     <div className="flex flex-col gap-2 text-center text-[12px] lg:text-[13px]">
       <AuthFormError message={message} />
-      {error === "email_not_verified" && (
-        <p>
-          Лист не прийшов?{" "}
-          <AuthTextLink href={ROUTES.verifyEmail}>
-            Надіслати ще раз
-          </AuthTextLink>
-        </p>
-      )}
       {error === "account_not_linked" && (
         <>
           <p>
