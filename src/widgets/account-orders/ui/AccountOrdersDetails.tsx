@@ -1,10 +1,7 @@
 import { ReactNode } from "react";
-import { orderShippingDate } from "@/entities/order/lib/orders";
 import type { CustomerOrder } from "@/entities/order/model/types";
 import { formatHryvnia } from "@/entities/cart/lib/money";
 import { DeliveryType } from "@/shared/config/enums";
-import { formatDate } from "@/shared/lib/date/formatDate";
-import { NOT_SHIPPED_YET } from "../model/constants";
 
 type AccountOrdersDetailsProps = {
   /* The order. */
@@ -12,11 +9,10 @@ type AccountOrdersDetailsProps = {
 };
 
 /**
- * The expanded order's delivery, shipping date, payment and amounts. The
- * date is in blue while the order is only accepted, when it is what the
- * customer is waiting for; received and canceled orders show none (see
- * orderShippingDate). Imported orders may lack the goods total, delivery
- * service or payment; those rows are then left out.
+ * The expanded order's delivery, payment and amounts; the shipping date
+ * sits in the card's header (AccountOrdersTracking). Imported orders may
+ * lack the goods total, delivery service or payment; those rows are then
+ * left out.
  */
 export default function AccountOrdersDetails({
   order,
@@ -26,7 +22,6 @@ export default function AccountOrdersDetails({
     delivery.type === DeliveryType.COURIER
       ? delivery.address
       : delivery.branchNumber;
-  const shippingDate = orderShippingDate(order);
   const recipient = [delivery.recipientName, delivery.recipientPhone]
     .filter(Boolean)
     .join(", ");
@@ -45,24 +40,6 @@ export default function AccountOrdersDetails({
           <p>{[delivery.city, place].filter(Boolean).join(", ")}</p>
           {!!recipient && <p className="text-placeholder">{recipient}</p>}
         </AccountOrdersDetailsBlock>
-        {!!shippingDate && (
-          <AccountOrdersDetailsBlock title="Відправлення">
-            <p>
-              {NOT_SHIPPED_YET.includes(order.status)
-                ? "Орієнтовна дата відправки: "
-                : "Дата відправки: "}
-              <span
-                className={
-                  order.status === "accepted"
-                    ? "font-semibold text-[#2b8bd4]"
-                    : "font-medium"
-                }
-              >
-                {formatDate(shippingDate)}
-              </span>
-            </p>
-          </AccountOrdersDetailsBlock>
-        )}
         {!!order.payment && (
           <AccountOrdersDetailsBlock title="Оплата">
             <p>{order.payment}</p>

@@ -14,21 +14,30 @@ type HeaderAccountProps = {
 };
 
 /**
- * The header's account icon, to the account once signed in and to sign-in
+ * The header's account entry, to the account once signed in and to sign-in
  * before. The header renders it twice and each copy shows at its own
- * breakpoint. The state is read in the browser, so pages stay static; a
+ * breakpoint: below lg an icon, from lg up a pill with «Кабінет» or
+ * «Увійти». The state is read in the browser, so pages stay static; a
  * visitor who never signed in here makes no request for it.
  */
 export default function HeaderAccount({ placement }: HeaderAccountProps) {
   const { isSignedIn } = useAccountSession();
   const href = isSignedIn ? ROUTES.accountOrders : ROUTES.signIn;
+  const label = isSignedIn ? "Кабінет" : "Увійти";
+
+  if (placement === "end") {
+    return (
+      <Link
+        href={href}
+        className="hidden lg:flex items-center h-10 px-5 rounded-full bg-white/10 text-white text-[15px] font-medium whitespace-nowrap xl:hover:bg-white/20 focus-visible:bg-white/20 active:bg-white/20 transition duration-300 ease-in-out"
+      >
+        {label}
+      </Link>
+    );
+  }
 
   return (
-    <Link
-      href={href}
-      aria-label={isSignedIn ? "Кабінет" : "Увійти"}
-      className={`group ${placement === "start" ? "lg:hidden" : "hidden lg:block"}`}
-    >
+    <Link href={href} aria-label={label} className="group lg:hidden">
       <UserIcon className="text-white xl:group-hover:text-main group-active:text-main group-focus-visible:text-main transition duration-300 ease-in-out" />
     </Link>
   );

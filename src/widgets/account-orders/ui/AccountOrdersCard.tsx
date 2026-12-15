@@ -20,8 +20,8 @@ type AccountOrdersCardProps = {
 };
 
 /**
- * One order: number, date, status, tracking number and total, and,
- * expanded, its books, delivery, shipping date, payment and the amounts.
+ * One order: number, date, status, tracking number, shipping date and
+ * total, and, expanded, its books, delivery, payment and the amounts.
  */
 export default function AccountOrdersCard({
   order,
@@ -52,10 +52,12 @@ export default function AccountOrdersCard({
                 {formatDate(order.orderedAt)}
               </span>
             </p>
-            <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[13px] lg:text-[15px]">
-              <span className={`font-semibold ${look.text}`}>{look.label}</span>
-              <AccountOrdersTracking order={order} />
+            <p
+              className={`mt-1 text-[13px] lg:text-[15px] font-semibold ${look.text}`}
+            >
+              {look.label}
             </p>
+            <AccountOrdersTracking order={order} />
           </div>
         </div>
         <div className="flex items-center gap-4 lg:gap-6">
