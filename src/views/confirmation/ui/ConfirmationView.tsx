@@ -155,7 +155,7 @@ function Confirmation() {
               </MainButton>
             </Link>
           </div>
-          <ConfirmationAccountOffer email={order.email} />
+          <ConfirmationAccountOffer />
         </motion.div>
       </Container>
     </section>

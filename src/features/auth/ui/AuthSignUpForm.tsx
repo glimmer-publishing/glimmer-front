@@ -21,21 +21,21 @@ import AuthConsentNote from "./AuthConsentNote";
 
 /**
  * Registration with email and password, then the "confirm your email"
- * screen. The email starts as the one an order was placed with, when the
- * thank-you page sent the customer here. An email that already has an
+ * screen. The form always starts empty. An email that already has an
  * account gets the same screen, so the form never reveals who is
  * registered. A visitor already signed in goes on to their orders.
  */
 export default function AuthSignUpForm() {
   const router = useRouter();
-  const { signUpEmail, setPendingEmail, setSignUpEmail } =
-    useAccountFlowStore();
+  const setPendingEmail = useAccountFlowStore(
+    (state) => state.setPendingEmail
+  );
   useRedirectSignedIn();
 
   useEffect(rehydrateAccountStores, []);
 
   const initialValues: SignUpValues = {
-    email: signUpEmail ?? "",
+    email: "",
     password: "",
     passwordRepeat: "",
   };
@@ -43,7 +43,6 @@ export default function AuthSignUpForm() {
   return (
     <Formik
       initialValues={initialValues}
-      enableReinitialize
       validationSchema={signUpSchema}
       onSubmit={async ({ email, password }, { setStatus }) => {
         setStatus(null);
@@ -54,7 +53,6 @@ export default function AuthSignUpForm() {
         }
 
         setPendingEmail(email.trim(), "signUp");
-        setSignUpEmail(null);
         router.push(ROUTES.verifyEmail);
       }}
     >

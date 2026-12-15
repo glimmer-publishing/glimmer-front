@@ -3,24 +3,15 @@
 import { ROUTES } from "@/shared/config/routes";
 import Link from "next/link";
 import { useAccountSession } from "@/entities/account/hooks/useAccountSession";
-import { useAccountFlowStore } from "@/entities/account/model/store";
 import MainButton from "@/shared/ui/main-button/MainButton";
-
-type ConfirmationAccountOfferProps = {
-  /* The email the order was placed with; registration starts with it. */
-  email: string;
-};
 
 /**
  * The guest's invitation to create an account after ordering: this order
- * and every earlier one with the same email will appear in it. Registration
- * opens with the order's email filled in. Hidden when signed in.
+ * and every earlier one with the same email will appear in it. Hidden when
+ * signed in.
  */
-export default function ConfirmationAccountOffer({
-  email,
-}: ConfirmationAccountOfferProps) {
+export default function ConfirmationAccountOffer() {
   const { isSignedIn } = useAccountSession();
-  const setSignUpEmail = useAccountFlowStore((state) => state.setSignUpEmail);
 
   if (isSignedIn) return null;
 
@@ -35,7 +26,6 @@ export default function ConfirmationAccountOffer({
       </p>
       <Link
         href={ROUTES.signUp}
-        onClick={() => setSignUpEmail(email)}
         className="block w-[220px] mx-auto"
       >
         <MainButton className="h-[45px]">Створити кабінет</MainButton>

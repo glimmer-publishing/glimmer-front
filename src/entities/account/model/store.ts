@@ -14,12 +14,9 @@ type AccountFlowState = {
   pendingEmail: string | null;
   /* Why it is pending; decides what /verify-email says. */
   pendingReason: PendingReason | null;
-  /* An email to start registration with (the order's, from /confirmation). */
-  signUpEmail: string | null;
   /* True once read from sessionStorage. */
   hydrated: boolean;
   setPendingEmail: (email: string | null, reason?: PendingReason) => void;
-  setSignUpEmail: (email: string | null) => void;
 };
 
 /**
@@ -32,23 +29,20 @@ export const useAccountFlowStore = create<AccountFlowState>()(
     (set) => ({
       pendingEmail: null,
       pendingReason: null,
-      signUpEmail: null,
       hydrated: false,
       setPendingEmail: (email, reason) =>
         set({
           pendingEmail: email,
           pendingReason: email ? (reason ?? null) : null,
         }),
-      setSignUpEmail: (email) => set({ signUpEmail: email }),
     }),
     {
       name: "glimmer-account-flow",
       storage: createJSONStorage(() => sessionStorage),
       skipHydration: true,
-      partialize: ({ pendingEmail, pendingReason, signUpEmail }) => ({
+      partialize: ({ pendingEmail, pendingReason }) => ({
         pendingEmail,
         pendingReason,
-        signUpEmail,
       }),
       onRehydrateStorage: () => () =>
         useAccountFlowStore.setState({ hydrated: true }),
