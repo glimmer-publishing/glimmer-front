@@ -8,6 +8,7 @@ import {
   type PendingReason,
 } from "@/entities/account/model/store";
 import MainButton from "@/shared/ui/main-button/MainButton";
+import { useRedirectSignedIn } from "../hooks/useRedirectSignedIn";
 import { useResendVerification } from "../hooks/useResendVerification";
 import AuthFormError from "./AuthFormError";
 import AuthResendForm from "./AuthResendForm";
@@ -19,17 +20,22 @@ import AuthTextLink from "./AuthTextLink";
  * the email is not confirmed yet, with "send" at once (nothing was sent).
  * Back from Google or Facebook, the letter went to the profile's email,
  * which we do not know here, so a resend asks for it. Opened without a
- * known address (a new tab), it asks for the email.
+ * known address (a new tab), it asks for the email. A signed-in visitor
+ * (only a confirmed email has a session) is sent on, as from sign-in.
  */
 export default function AuthVerifyEmail() {
   const { pendingEmail, pendingReason, hydrated } = useAccountFlowStore();
 
   useEffect(rehydrateAccountStores, []);
+  useRedirectSignedIn();
 
   if (!hydrated) return null;
   if (!pendingEmail && pendingReason === "social") {
     return (
-      <AuthResendForm intro="Ми надіслали лист на пошту з вашого профілю. Перейдіть за посиланням у ньому, щоб активувати кабінет. Посилання діє 24 години. Лист не прийшов? Перевірте папку «Спам» або вкажіть цю пошту, і ми надішлемо його ще раз." />
+      <AuthResendForm
+        intro="Ми надіслали лист на пошту з вашого профілю. Перейдіть за посиланням у ньому, щоб активувати кабінет."
+        note="Посилання діє 24 години. Лист не прийшов? Перевірте папку «Спам» або вкажіть пошту з профілю, і ми надішлемо його ще раз."
+      />
     );
   }
   if (!pendingEmail) return <AuthResendForm />;

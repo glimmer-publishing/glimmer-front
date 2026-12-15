@@ -17,6 +17,8 @@ const INITIAL_VALUES: ForgotPasswordValues = { email: "" };
 type AuthResendFormProps = {
   /* A line above the field, such as why a new letter is needed. */
   intro?: string;
+  /* A smaller grey line under it, such as how long the link lasts. */
+  note?: string;
 };
 
 /**
@@ -25,6 +27,7 @@ type AuthResendFormProps = {
  */
 export default function AuthResendForm({
   intro = "Вкажіть пошту, з якою реєструвалися, і ми надішлемо лист для підтвердження ще раз.",
+  note,
 }: AuthResendFormProps) {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const { resend, secondsLeft, isSending, error } =
@@ -45,6 +48,11 @@ export default function AuthResendForm({
               ? `Якщо для ${sentTo} є непідтверджений кабінет, ми надіслали на неї новий лист. Посилання діє 24 години.`
               : intro}
           </p>
+          {!sentTo && !!note && (
+            <p className="-mt-2 text-[11px] lg:text-[12px] leading-[140%] text-placeholder">
+              {note}
+            </p>
+          )}
           <FormInput
             fieldName="email"
             inputType="email"
