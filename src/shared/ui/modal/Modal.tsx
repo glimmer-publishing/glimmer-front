@@ -6,8 +6,8 @@ import CrossIcon from "@/shared/ui/icons/CrossIcon";
 type ModalProps = {
   /* Whether it is shown. */
   isPopUpShown: boolean;
-  /* Text in the modal's header bar. */
-  headerTitle: string;
+  /* Text in the modal's header bar; without it the bar holds only the close button. */
+  headerTitle?: string;
   /* Shows or hides it. */
   setIsPopUpShown: Dispatch<SetStateAction<boolean>>;
   /* The modal's body. */
@@ -37,12 +37,14 @@ export default function Modal({
       scrollbar-track-rounded-full scrollbar-thumb-transparent scrollbar-track-main popup-scroll ${className}`}
     >
       <div className="flex justify-between items-center pb-4 border-b border-black/10">
-        <h3 className="text-[14px] lg:text-[18px] font-medium leading-[120%]">
-          {headerTitle}
-        </h3>
+        {!!headerTitle && (
+          <h3 className="text-[14px] lg:text-[18px] font-medium leading-[120%]">
+            {headerTitle}
+          </h3>
+        )}
         <IconButton
           handleClick={() => setIsPopUpShown(false)}
-          className="size-6"
+          className="size-6 ml-auto"
         >
           {<CrossIcon />}
         </IconButton>

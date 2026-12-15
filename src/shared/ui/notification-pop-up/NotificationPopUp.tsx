@@ -5,7 +5,7 @@ import MainButton from "@/shared/ui/main-button/MainButton";
 
 type NotificationPopUpProps = {
   /* Text in the pop-up's header bar. */
-  headerTitle: string;
+  headerTitle?: string;
   /* The message's title. */
   title: string;
   /* The message. */

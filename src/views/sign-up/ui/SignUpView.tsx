@@ -11,7 +11,7 @@ export default function SignUpView() {
   return (
     <AuthCard
       title="Реєстрація"
-      description="Усі ваші замовлення, зокрема попередні, з'являться в кабінеті після підтвердження пошти."
+      description="Інформація про всі ваші замовлення буде в кабінеті."
       footer={<SignUpFooter />}
     >
       <AuthSocialButtons />

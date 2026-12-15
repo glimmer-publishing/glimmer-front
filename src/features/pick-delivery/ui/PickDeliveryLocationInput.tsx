@@ -35,6 +35,8 @@ type PickDeliveryLocationInputProps = {
    * branch filled in from the customer's account. Read on mount only.
    */
   isInitiallyPicked?: boolean;
+  /* Whether the field is marked required (the asterisk). */
+  isRequired?: boolean;
 };
 
 /**
@@ -53,6 +55,7 @@ export default function PickDeliveryLocationInput({
   onSelect,
   onChange,
   isInitiallyPicked = false,
+  isRequired = true,
 }: PickDeliveryLocationInputProps) {
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const {
@@ -110,7 +113,7 @@ export default function PickDeliveryLocationInput({
           onChange?.(e);
         }}
         fieldName={fieldName}
-        isRequired
+        isRequired={isRequired}
         isLoading={isLoading}
         placeholder={placeholder}
         errors={errors}

@@ -25,7 +25,6 @@ export default function AccountSettingsSaved({
     <>
       <Backdrop isVisible={isShown} onClick={() => setIsShown(false)} />
       <NotificationPopUp
-        headerTitle="Успіх"
         title="Збережено"
         description={description}
         isPopUpShown={isShown}

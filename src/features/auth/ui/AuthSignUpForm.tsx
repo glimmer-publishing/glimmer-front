@@ -15,15 +15,16 @@ import { signUp } from "../api/signUp";
 import { useRedirectSignedIn } from "../hooks/useRedirectSignedIn";
 import { authErrorMessage } from "../lib/authErrors";
 import { signUpSchema, type SignUpValues } from "../model/schema";
-import { PASSWORD_LENGTH } from "@/shared/lib/form/fields";
 import AuthFormError from "./AuthFormError";
 import AuthConsentNote from "./AuthConsentNote";
+import AuthTextLink from "./AuthTextLink";
+import { ACCOUNT_EXISTS_CODE } from "@/entities/account/model/constants";
 
 /**
  * Registration with email and password, then the "confirm your email"
- * screen. The form always starts empty. An email that already has an
- * account gets the same screen, so the form never reveals who is
- * registered. A visitor already signed in goes on to their orders.
+ * screen. The form always starts empty. An email that already has a
+ * confirmed account is told so, with a link to sign in. A visitor already
+ * signed in goes on to their orders.
  */
 export default function AuthSignUpForm() {
   const router = useRouter();
@@ -48,7 +49,13 @@ export default function AuthSignUpForm() {
         setStatus(null);
         const { error } = await signUp(email, password);
         if (error) {
-          setStatus(authErrorMessage(error));
+          const isAccountExisting = error.code === ACCOUNT_EXISTS_CODE;
+          setStatus({
+            message: isAccountExisting
+              ? "Кабінет із цією поштою вже існує. Увійдіть у нього."
+              : authErrorMessage(error),
+            isAccountExisting,
+          });
           return;
         }
 
@@ -80,10 +87,12 @@ export default function AuthSignUpForm() {
             errors={errors}
             touched={touched}
           />
-          <p className="-mt-2 text-[11px] lg:text-[12px] text-placeholder">
-            {`Щонайменше ${PASSWORD_LENGTH.min} символів.`}
-          </p>
-          <AuthFormError message={status} />
+          <AuthFormError message={status?.message} />
+          {status?.isAccountExisting && (
+            <p className="-mt-2 text-center text-[12px] lg:text-[13px]">
+              <AuthTextLink href={ROUTES.signIn}>Перейти до входу</AuthTextLink>
+            </p>
+          )}
           <MainButton
             type="submit"
             className="h-[45px]"

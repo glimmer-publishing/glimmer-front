@@ -15,13 +15,20 @@ type PickedCity = {
   ref: string;
 };
 
+type PickDeliveryNovaPoshtaProps = {
+  /* Whether the fields are marked required. */
+  isRequired: boolean;
+};
+
 /**
  * Nova Poshta's city, then its branch or parcel locker, both picked from
  * lookups made through our server; a courier delivery takes a free-text
  * address instead of the branch. Mounted only while Nova Poshta is the
  * service, so switching away and back starts from scratch.
  */
-export default function PickDeliveryNovaPoshta() {
+export default function PickDeliveryNovaPoshta({
+  isRequired,
+}: PickDeliveryNovaPoshtaProps) {
   const { values, errors, touched, setFieldValue } =
     useFormikContext<DeliveryValues>();
 
@@ -80,6 +87,7 @@ export default function PickDeliveryNovaPoshta() {
       <PickDeliveryLocationInput
         fieldName="city"
         placeholder="Назва населеного пункту"
+        isRequired={isRequired}
         options={cities.options}
         isLoading={cities.isLoading}
         emptyMessage={cities.hasResult ? "Нічого не знайдено" : undefined}
@@ -102,13 +110,14 @@ export default function PickDeliveryNovaPoshta() {
         <FormInput
           fieldName="address"
           placeholder="Адреса"
-          isRequired
+          isRequired={isRequired}
           errors={errors}
           touched={touched}
         />
       ) : (
         <PickDeliveryLocationInput
           fieldName="branchNumber"
+          isRequired={isRequired}
           placeholder={
             values.deliveryType === DeliveryType.BRANCH
               ? "Номер відділення"

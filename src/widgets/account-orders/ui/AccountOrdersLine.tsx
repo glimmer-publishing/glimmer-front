@@ -14,7 +14,8 @@ type AccountOrdersLineProps = {
 
 /**
  * One book of an order: cover, title, quantity and price. The cover and
- * title link to the book while it is still on the site.
+ * title link to the book while it is still on the site; a book gone from
+ * the site has no cover, since its image went with it.
  */
 export default function AccountOrdersLine({
   line,
@@ -26,7 +27,7 @@ export default function AccountOrdersLine({
   return (
     <div className="flex flex-col sm:flex-row sm:items-center gap-4">
       <div className="flex flex-1 gap-4 min-w-0">
-        <AccountOrdersCover line={line} href={href} />
+        {!!href && <AccountOrdersCover line={line} href={href} />}
         <div className="flex flex-col gap-1.5 min-w-0">
           {href ? (
             <Link
@@ -73,18 +74,16 @@ export default function AccountOrdersLine({
 type AccountOrdersCoverProps = {
   /* The book. */
   line: CustomerOrderLine;
-  /* The book's page, or null when it is gone. */
-  href: string | null;
+  /* The book's page. */
+  href: string;
 };
 
-/* The cover, linked to the book while it is on the site. */
+/* The cover of a book still on the site, linked to it. */
 function AccountOrdersCover({ line, href }: AccountOrdersCoverProps) {
   return (
-    <div
-      className={`relative shrink-0 w-[70px] lg:w-[90px] aspect-[3/4] overflow-hidden rounded-[6px] bg-gray ${line.product ? "" : "opacity-60"}`}
-    >
+    <div className="relative shrink-0 w-[70px] lg:w-[90px] aspect-[3/4] overflow-hidden rounded-[6px] bg-gray">
       {!line.mainImage && <span className="sr-only">{line.title}</span>}
-      {!!line.mainImage && !!href && (
+      {!!line.mainImage && (
         <Link href={href} aria-label={line.title}>
           <Image
             src={line.mainImage}
@@ -94,15 +93,6 @@ function AccountOrdersCover({ line, href }: AccountOrdersCoverProps) {
             className="object-cover"
           />
         </Link>
-      )}
-      {!!line.mainImage && !href && (
-        <Image
-          src={line.mainImage}
-          alt={line.title}
-          fill
-          sizes="90px"
-          className="object-cover grayscale"
-        />
       )}
     </div>
   );

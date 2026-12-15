@@ -32,7 +32,7 @@ export default async function AccountProfileView() {
       <div className="flex flex-col gap-5">
         <AccountSettingsDetailsForm
           profile={profile}
-          deliveryFields={<PickDelivery />}
+          deliveryFields={<PickDelivery areFieldsRequired={false} />}
         />
         <AccountSettingsPasswordForm isDisabled={!canChangePassword} />
         <AccountSettingsDelete />

@@ -66,9 +66,6 @@ function AuthVerifyEmailPending({
           активувати кабінет.
         </p>
       )}
-      <p className="text-[11px] lg:text-[12px] leading-[140%] text-placeholder">
-        Не бачите листа? Перевірте папку «Спам» або надішліть його ще раз.
-      </p>
       <AuthFormError message={error} />
       <MainButton
         variant="bordered"
@@ -84,6 +81,9 @@ function AuthVerifyEmailPending({
             ? "Надіслати лист ще раз"
             : "Надіслати лист"}
       </MainButton>
+      <p className="-mt-2 text-[11px] lg:text-[12px] leading-[140%] text-placeholder">
+        Не бачите листа? Перевірте папку «Спам» або надішліть його ще раз.
+      </p>
       <p className="text-[12px] lg:text-[13px]">
         Помилились у пошті?{" "}
         <AuthTextLink href={ROUTES.signUp}>Змінити</AuthTextLink>

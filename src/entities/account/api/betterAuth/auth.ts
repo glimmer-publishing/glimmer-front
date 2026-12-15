@@ -2,7 +2,7 @@ import "server-only";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import type { SocialProviders } from "better-auth/social-providers";
-import { createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { after } from "next/server";
 import { db } from "@/shared/api/db/client";
@@ -10,12 +10,14 @@ import * as schema from "@/shared/api/db/schema";
 import { publicEnv } from "@/shared/config/env";
 import { serverEnv } from "@/shared/config/serverEnv";
 import { deleteUnverifiedUser } from "../db/deleteUnverifiedUser";
+import { selectVerifiedUserByEmail } from "../db/selectVerifiedUserByEmail";
 import { sendResetPasswordLetter } from "../email/sendResetPasswordLetter";
 import { sendVerificationLetter } from "../email/sendVerificationLetter";
 import { toVerificationLandingLink } from "../../lib/verificationLink";
 import { PASSWORD_LENGTH } from "@/shared/lib/form/fields";
 import { ROUTES } from "@/shared/config/routes";
 import type { SocialProvider } from "../../model/types";
+import { ACCOUNT_EXISTS_CODE } from "../../model/constants";
 
 /**
  * Accounts: Better Auth with email and password, Google and Facebook, over
@@ -132,13 +134,25 @@ export const auth = betterAuth({
     before: createAuthMiddleware(async (ctx) => {
       const body = ctx.body as { email?: unknown } | undefined;
 
-      /**
-       * Without this, whoever registered the address first (and never
-       * confirmed it) keeps their password, and the real owner's
-       * confirmation would activate an account a stranger can sign in to.
-       * An unconfirmed account has nothing worth keeping.
-       */
       if (ctx.path === "/sign-up/email" && typeof body?.email === "string") {
+        /**
+         * An email with a confirmed account is told so at once, so the
+         * customer goes to sign in (the owner's decision, 2026-12-15: this
+         * reveals that the email is registered).
+         */
+        if (await selectVerifiedUserByEmail(body.email)) {
+          throw new APIError("UNPROCESSABLE_ENTITY", {
+            code: ACCOUNT_EXISTS_CODE,
+            message: "An account with this email already exists",
+          });
+        }
+
+        /**
+         * Without this, whoever registered the address first (and never
+         * confirmed it) keeps their password, and the real owner's
+         * confirmation would activate an account a stranger can sign in to.
+         * An unconfirmed account has nothing worth keeping.
+         */
         await deleteUnverifiedUser(body.email);
       }
     }),

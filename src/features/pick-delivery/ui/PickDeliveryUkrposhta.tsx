@@ -4,11 +4,18 @@ import { DeliveryType } from "@/shared/config/enums";
 import FormInput from "@/shared/ui/form/FormInput";
 import type { DeliveryValues } from "@/entities/delivery/model/types";
 
+type PickDeliveryUkrposhtaProps = {
+  /* Whether the fields are marked required. */
+  isRequired: boolean;
+};
+
 /**
  * Укрпошта has no lookup: the city, and the branch number or the courier
  * address, are free text.
  */
-export default function PickDeliveryUkrposhta() {
+export default function PickDeliveryUkrposhta({
+  isRequired,
+}: PickDeliveryUkrposhtaProps) {
   const { values, errors, touched } = useFormikContext<DeliveryValues>();
   const isCourier = values.deliveryType === DeliveryType.COURIER;
 
@@ -17,7 +24,7 @@ export default function PickDeliveryUkrposhta() {
       <FormInput
         fieldName="city"
         placeholder="Місто"
-        isRequired
+        isRequired={isRequired}
         errors={errors}
         touched={touched}
       />
@@ -30,7 +37,7 @@ export default function PickDeliveryUkrposhta() {
               ? "Номер відділення"
               : "Номер поштомату"
         }
-        isRequired
+        isRequired={isRequired}
         errors={errors}
         touched={touched}
       />

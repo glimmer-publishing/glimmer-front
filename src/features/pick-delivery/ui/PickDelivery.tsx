@@ -9,12 +9,22 @@ import PickDeliveryType from "./PickDeliveryType";
 import PickDeliveryNovaPoshta from "./PickDeliveryNovaPoshta";
 import PickDeliveryUkrposhta from "./PickDeliveryUkrposhta";
 
+type PickDeliveryProps = {
+  /**
+   * Whether the address fields are marked required (the asterisk). Off in
+   * the saved details, where they may stay empty.
+   */
+  areFieldsRequired?: boolean;
+};
+
 /**
  * The "Доставка" section: service, then delivery type, then the address
  * fields of that service. Changing the service clears the address, since a
  * Nova Poshta branch means nothing to Укрпошта.
  */
-export default function PickDelivery() {
+export default function PickDelivery({
+  areFieldsRequired = true,
+}: PickDeliveryProps) {
   const { values, setFieldValue } = useFormikContext<DeliveryValues>();
   const previousService = useRef(values.deliveryService);
 
@@ -40,10 +50,10 @@ export default function PickDelivery() {
         <PickDeliveryHint />
         <div className="flex flex-col gap-4">
           {values.deliveryService === DeliveryService.NOVA_POSHTA && (
-            <PickDeliveryNovaPoshta />
+            <PickDeliveryNovaPoshta isRequired={areFieldsRequired} />
           )}
           {values.deliveryService === DeliveryService.UKRPOSHTA && (
-            <PickDeliveryUkrposhta />
+            <PickDeliveryUkrposhta isRequired={areFieldsRequired} />
           )}
         </div>
       </div>

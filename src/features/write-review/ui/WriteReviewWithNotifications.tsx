@@ -55,7 +55,7 @@ export default function WriteReviewWithNotifications({
         }}
       />
       <NotificationPopUp
-        headerTitle={isError ? "Помилка" : "Успіх"}
+        headerTitle={isError ? "Помилка" : undefined}
         title={
           isError ? "На жаль, щось пішло не так" : "Дякуємо за ваш відгук!"
         }
