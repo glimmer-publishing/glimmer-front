@@ -33,7 +33,7 @@ export default function AccountOrdersTracking({
     (!!trackingNumber || !!shippingDate) && (
       <span className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] lg:text-[15px]">
         {!!trackingNumber && (
-          <span className="px-3 lg:px-4 py-1 lg:py-1.5 rounded-full bg-[#e6f1fb] text-[#2b8bd4] font-medium">
+          <span className="px-3 lg:px-4 py-1 lg:py-1.5 rounded-full bg-[#e6f1fb] text-[#2b8bd4] font-semibold">
             ТТН{" "}
             <span
               onClick={(event) => event.stopPropagation()}
