@@ -31,8 +31,9 @@ type CheckoutFormProps = {
  * re-validates and re-prices everything before anything is created or
  * charged. The cart may first be drawn from its snapshot; if the server's
  * prices then differ, the totals say so. A signed-in customer's saved
- * details fill the form. Renders nothing until the cart is read from
- * localStorage and, for a signed-in customer, the details have arrived.
+ * details fill the form. Until the cart is read from localStorage and,
+ * for a signed-in customer, the details have arrived, it holds a blank
+ * screen's height.
  */
 export default function CheckoutForm({
   onNotice,
@@ -53,13 +54,19 @@ export default function CheckoutForm({
   );
   const { profile, isLoading: isProfileLoading } = useFetchAccountProfile();
 
-  if (!hydrated || isProfileLoading) return null;
+  /**
+   * The form is always taller than the screen, so a screen-high blank keeps
+   * the running line, the Telegram block and the footer out of view until it
+   * appears, instead of showing them and pushing them down.
+   */
+  if (!hydrated || isProfileLoading) return <div className="h-dvh" />;
 
   return (
     <Formik<CheckoutValues>
       initialValues={initialCheckoutValues(promoCode, profile)}
       onSubmit={submitOrder}
       validationSchema={checkoutSchema}
+      validateOnMount
     >
       <Form className="relative flex flex-col md:flex-row md:gap-8 w-full">
         <CheckoutCustomerColumn quote={quote} deliveryFields={deliveryFields} />

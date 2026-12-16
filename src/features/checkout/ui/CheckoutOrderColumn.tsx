@@ -44,9 +44,12 @@ export default function CheckoutOrderColumn({
   cartList,
   renderTotal,
 }: CheckoutOrderColumnProps) {
-  const { dirty, isValid } = useFormikContext<CheckoutValues>();
-  const canSubmit =
-    dirty && isValid && !!quote?.total && !isQuoteStale && !isSubmitting;
+  /**
+   * Validity alone, not "edited": a form filled from the saved details is
+   * complete from the start (CheckoutForm validates on mount).
+   */
+  const { isValid } = useFormikContext<CheckoutValues>();
+  const canSubmit = isValid && !!quote?.total && !isQuoteStale && !isSubmitting;
 
   return (
     <CheckoutColumn className="flex flex-col md:gap-6 w-full md:w-[calc(50%-16px)] h-fit md:p-8 md:rounded-[12px] md:shadow-sm md:overflow-hidden border-t md:border-none border-black/10">

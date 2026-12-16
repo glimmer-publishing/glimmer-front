@@ -8,10 +8,7 @@ import AuthResetPasswordForm from "@/features/auth/ui/AuthResetPasswordForm";
  */
 export default function ResetPasswordView() {
   return (
-    <AuthCard
-      title="Новий пароль"
-      description="Придумайте новий пароль для кабінету."
-    >
+    <AuthCard title="Новий пароль">
       <Suspense>
         <AuthResetPasswordForm />
       </Suspense>

@@ -109,10 +109,7 @@ function AuthResetPasswordDone() {
 function AuthResetPasswordInvalid() {
   return (
     <div className="flex flex-col gap-5 text-center">
-      <p className="text-[12px] lg:text-[14px] leading-[140%]">
-        Посилання для зміни пароля недійсне: воно діє 1 годину і спрацьовує лише
-        один раз. Попросіть нове.
-      </p>
+      <AuthFormError message="Посилання для зміни пароля недійсне: воно діє 1 годину і спрацьовує лише один раз. Попросіть нове." />
       <Link href={ROUTES.forgotPassword}>
         <MainButton className="h-[45px]">Отримати нове посилання</MainButton>
       </Link>

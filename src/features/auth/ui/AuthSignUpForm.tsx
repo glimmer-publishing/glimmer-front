@@ -17,13 +17,12 @@ import { authErrorMessage } from "../lib/authErrors";
 import { signUpSchema, type SignUpValues } from "../model/schema";
 import AuthFormError from "./AuthFormError";
 import AuthConsentNote from "./AuthConsentNote";
-import AuthTextLink from "./AuthTextLink";
 import { ACCOUNT_EXISTS_CODE } from "@/entities/account/model/constants";
 
 /**
  * Registration with email and password, then the "confirm your email"
  * screen. The form always starts empty. An email that already has a
- * confirmed account is told so, with a link to sign in. A visitor already
+ * confirmed account is told so (the sign-in link is under the card). A visitor already
  * signed in goes on to their orders.
  */
 export default function AuthSignUpForm() {
@@ -50,12 +49,11 @@ export default function AuthSignUpForm() {
         const { error } = await signUp(email, password);
         if (error) {
           const isAccountExisting = error.code === ACCOUNT_EXISTS_CODE;
-          setStatus({
-            message: isAccountExisting
+          setStatus(
+            isAccountExisting
               ? "Кабінет із цією поштою вже існує. Увійдіть у нього."
-              : authErrorMessage(error),
-            isAccountExisting,
-          });
+              : authErrorMessage(error)
+          );
           return;
         }
 
@@ -87,12 +85,7 @@ export default function AuthSignUpForm() {
             errors={errors}
             touched={touched}
           />
-          <AuthFormError message={status?.message} />
-          {status?.isAccountExisting && (
-            <p className="-mt-2 text-center text-[12px] lg:text-[13px]">
-              <AuthTextLink href={ROUTES.signIn}>Перейти до входу</AuthTextLink>
-            </p>
-          )}
+          <AuthFormError message={status} />
           <MainButton
             type="submit"
             className="h-[45px]"

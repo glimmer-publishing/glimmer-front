@@ -20,7 +20,8 @@ type AccountOrdersTrackingProps = {
  * blue pill only while the order is just accepted, when it is what the
  * customer waits for, and plain grey text otherwise. A click on the number
  * selects it for copying instead of toggling the card. Nothing renders when
- * the order has neither.
+ * the order has neither. Below lg the date reads «Відправимо …» or
+ * «Відправлено …», so the pill fits on one line.
  */
 export default function AccountOrdersTracking({
   order,
@@ -44,15 +45,22 @@ export default function AccountOrdersTracking({
         )}
         {!!shippingDate && (
           <span
-            className={
+            className={`whitespace-nowrap ${
               order.status === "accepted"
                 ? "px-3 lg:px-4 py-1 lg:py-1.5 rounded-full bg-[#e6f1fb] text-[#2b8bd4] font-semibold"
                 : "font-light text-placeholder"
-            }
+            }`}
           >
-            {NOT_SHIPPED_YET.includes(order.status)
-              ? "Орієнтовна дата відправки: "
-              : "Дата відправки: "}
+            <span className="lg:hidden">
+              {NOT_SHIPPED_YET.includes(order.status)
+                ? "Відправимо "
+                : "Відправлено "}
+            </span>
+            <span className="hidden lg:inline">
+              {NOT_SHIPPED_YET.includes(order.status)
+                ? "Орієнтовна дата відправки: "
+                : "Дата відправки: "}
+            </span>
             {formatDate(shippingDate)}
           </span>
         )}
