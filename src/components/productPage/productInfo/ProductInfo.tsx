@@ -23,9 +23,20 @@ export default function ProductInfo({ currentProduct }: ProductInfoProps) {
      hidden behind an open modal. Lifted here because the two galleries are
      siblings and neither can see the other's state. */
   const [isReadPassageShown, setIsReadPassageShown] = useState(false);
+  const [isBonusChapterShown, setIsBonusChapterShown] = useState(false);
 
-  const { description, bookScreens, features, reviews, gallery } =
-    currentProduct;
+  const {
+    description,
+    bookScreens,
+    bonusChapterScreens,
+    features,
+    reviews,
+    gallery,
+  } = currentProduct;
+
+  /** Studio can leave an emptied image array as `[]`, which is truthy. */
+  const hasBookScreens = !!bookScreens?.length;
+  const hasBonusChapter = !!bonusChapterScreens?.length;
 
   useEffect(() => {
     if (currentProduct) {
@@ -40,7 +51,7 @@ export default function ProductInfo({ currentProduct }: ProductInfoProps) {
           <ImagePicker
             photos={gallery}
             productTitle={currentProduct.title}
-            isOverlayShown={isReadPassageShown}
+            isOverlayShown={isReadPassageShown || isBonusChapterShown}
           />
           <div className="hidden md:block">
             <Reviews reviews={reviews} currentProduct={currentProduct} />
@@ -49,19 +60,32 @@ export default function ProductInfo({ currentProduct }: ProductInfoProps) {
         <div className="md:w-[calc(50%-10px)]">
           <ProductDetails currentProduct={currentProduct} />
           <OrderProduct currentProduct={currentProduct} />
-          {description || bookScreens ? (
+          {(!!description || hasBookScreens || hasBonusChapter) && (
             <div className="flex flex-col gap-4 lg:gap-6 py-4 lg:py-6">
-              {description ? <Description description={description} /> : null}
-              {bookScreens ? (
+              {!!description && <Description description={description} />}
+              {hasBookScreens && (
                 <ReadPassage
-                  bookScreens={bookScreens}
+                  pages={bookScreens}
+                  title="Читати уривок"
+                  altLabel="Уривок книги"
                   currentProduct={currentProduct}
                   isModalShown={isReadPassageShown}
                   setIsModalShown={setIsReadPassageShown}
                 />
-              ) : null}
+              )}
+              {hasBonusChapter && (
+                <ReadPassage
+                  pages={bonusChapterScreens}
+                  title="Читати бонусний розділ"
+                  altLabel="Бонусний розділ книги"
+                  buttonVariant="primary"
+                  currentProduct={currentProduct}
+                  isModalShown={isBonusChapterShown}
+                  setIsModalShown={setIsBonusChapterShown}
+                />
+              )}
             </div>
-          ) : null}
+          )}
           {features ? <Features features={features} /> : null}
           <div className="md:hidden">
             <Reviews reviews={reviews} currentProduct={currentProduct} />

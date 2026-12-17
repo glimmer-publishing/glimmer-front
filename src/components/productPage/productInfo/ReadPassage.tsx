@@ -8,6 +8,8 @@ import Backdrop from "@/components/shared/backdrop/Backdrop";
 import ArrowIcon from "@/components/shared/icons/ArrowIcon";
 import { useScreenWidth } from "@/hooks/useScreenWidth";
 import MarqueeLine from "@/components/shared/marquee/MarqueeLine";
+import ImageViewer from "@/components/shared/imageViewer/ImageViewer";
+import { useImageTap } from "@/hooks/useImageTap";
 import FavoriteButton from "./FavoriteButton";
 import { Product } from "@/types/product";
 import { useCartStore } from "@/store/cartStore";
@@ -21,14 +23,24 @@ import {
 } from "@/utils/sanityImage";
 
 interface ReadPassageProps {
-  bookScreens: string[];
+  /** Page images: the passage (`bookScreens`) or the bonus chapter. */
+  pages: string[];
+  /** Button label, reused as the modal title. */
+  title: string;
+  /** Alt text prefix, e.g. "Уривок книги" - the product title is appended. */
+  altLabel: string;
+  /** Filled (blue) or outlined button. */
+  buttonVariant?: "primary" | "bordered";
   currentProduct: Product;
   isModalShown: boolean;
   setIsModalShown: Dispatch<SetStateAction<boolean>>;
 }
 
 export default function ReadPassage({
-  bookScreens,
+  pages,
+  title,
+  altLabel,
+  buttonVariant = "bordered",
   currentProduct,
   isModalShown,
   setIsModalShown,
@@ -39,9 +51,11 @@ export default function ReadPassage({
   const { addToCart } = useCartStore();
 
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isViewerShown, setIsViewerShown] = useState(false);
   const galleryRef = useRef<ImageGallery | null>(null);
 
-  const altPrefix = `Уривок книги: ${currentProduct.title}`;
+  const altPrefix = `${altLabel}: ${currentProduct.title}`;
+  const imageTapHandlers = useImageTap(() => setIsViewerShown(true));
 
   /* Modal keeps its children mounted while closed, so the gallery is only
      rendered once the modal has been opened - no passage page is fetched
@@ -52,7 +66,7 @@ export default function ReadPassage({
     if (isModalShown) setHasBeenOpened(true);
   }, [isModalShown]);
 
-  const galleryItems = bookScreens.map((photo, index) => ({
+  const galleryItems = pages.map((photo, index) => ({
     original: sanityImageUrl(photo, {
       width: 842,
       quality: PRODUCT_IMAGE_QUALITY,
@@ -68,7 +82,7 @@ export default function ReadPassage({
     thumbnailHeight: 48,
     thumbnailWidth: 48,
     originalClass:
-      "rounded-[8px] tabxl:rounded-[12px] overflow-hidden px-[1px]",
+      "rounded-[8px] tabxl:rounded-[12px] overflow-hidden px-[1px] cursor-zoom-in",
     thumbnailClass: "custom-thumbnail",
   }));
 
@@ -87,60 +101,62 @@ export default function ReadPassage({
       >
         <MainButton
           onClick={() => setIsModalShown(true)}
-          variant="bordered"
+          variant={buttonVariant}
           className="h-[45px]"
         >
-          Читати уривок
+          {title}
         </MainButton>
       </motion.div>
       <Modal
-        headerTitle="Читати уривок"
+        headerTitle={title}
         isPopUpShown={isModalShown}
         setIsPopUpShown={setIsModalShown}
       >
         <div className="book-screens w-full max-w-[320px] md:max-w-[580px] mx-auto lg:mx-0 overflow-visible">
-          {hasBeenOpened ? (
-            <ImageGallery
-              ref={(ref) => {
-                galleryRef.current = ref;
-              }}
-              items={galleryItems}
-              lazyLoad
-              showPlayButton={false}
-              showFullscreenButton={false}
-              showThumbnails={isDesktop}
-              useBrowserFullscreen={false}
-              showBullets={false}
-              slideOnThumbnailOver={true}
-              disableThumbnailScroll={false}
-              thumbnailPosition="left"
-              startIndex={currentIndex}
-              onSlide={handleSlide}
-              disableKeyDown={!isModalShown}
-              renderLeftNav={(onClick, disabled) => (
-                <button
-                  type="button"
-                  className="cursor-pointer rotate-90 absolute -left-4 lg:-left-6 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full will-change-transform 
+          {hasBeenOpened && (
+            <div {...imageTapHandlers}>
+              <ImageGallery
+                ref={(ref) => {
+                  galleryRef.current = ref;
+                }}
+                items={galleryItems}
+                lazyLoad
+                showPlayButton={false}
+                showFullscreenButton={false}
+                showThumbnails={isDesktop}
+                useBrowserFullscreen={false}
+                showBullets={false}
+                slideOnThumbnailOver={true}
+                disableThumbnailScroll={false}
+                thumbnailPosition="left"
+                startIndex={currentIndex}
+                onSlide={handleSlide}
+                disableKeyDown={!isModalShown || isViewerShown}
+                renderLeftNav={(onClick, disabled) => (
+                  <button
+                    type="button"
+                    className="cursor-pointer rotate-90 absolute -left-4 lg:-left-6 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full will-change-transform 
               active:scale-95 active:text-main xl:hover:text-main transition duration-300 ease-in-out"
-                  onClick={onClick}
-                  disabled={disabled}
-                >
-                  <ArrowIcon className="size-6 lg:size-10" />
-                </button>
-              )}
-              renderRightNav={(onClick, disabled) => (
-                <button
-                  type="button"
-                  className="cursor-pointer -rotate-90 absolute -right-4 lg:-right-6 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full will-change-transform 
+                    onClick={onClick}
+                    disabled={disabled}
+                  >
+                    <ArrowIcon className="size-6 lg:size-10" />
+                  </button>
+                )}
+                renderRightNav={(onClick, disabled) => (
+                  <button
+                    type="button"
+                    className="cursor-pointer -rotate-90 absolute -right-4 lg:-right-6 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full will-change-transform 
               active:scale-95 active:text-main xl:hover:text-main transition duration-300 ease-in-out"
-                  onClick={onClick}
-                  disabled={disabled}
-                >
-                  <ArrowIcon className="size-6 lg:size-10" />
-                </button>
-              )}
-            />
-          ) : null}
+                    onClick={onClick}
+                    disabled={disabled}
+                  >
+                    <ArrowIcon className="size-6 lg:size-10" />
+                  </button>
+                )}
+              />
+            </div>
+          )}
           <div className="fixed bottom-0 left-0 md:hidden w-full">
             {isModalShown && <MarqueeLine className="md:hidden mt-2.5 mb-4" />}
             <div className="flex justify-between gap-4 px-5 w-full my-4">
@@ -158,6 +174,13 @@ export default function ReadPassage({
           </div>
         </div>
       </Modal>
+      <ImageViewer
+        photos={pages}
+        isShown={isViewerShown}
+        startIndex={currentIndex}
+        onClose={() => setIsViewerShown(false)}
+        altPrefix={altPrefix}
+      />
       <Backdrop
         isVisible={isModalShown}
         onClick={() => {

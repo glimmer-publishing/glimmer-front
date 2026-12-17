@@ -332,6 +332,7 @@ export const productBySlugQuery = `
     description,
     "gallery": gallery[].asset->url,
     "bookScreens": bookScreens[].asset->url,
+    "bonusChapterScreens": bonusChapterScreens[].asset->url,
     sku,
     preOrderShippingDate,
     features[]{

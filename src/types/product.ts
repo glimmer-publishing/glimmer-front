@@ -20,6 +20,7 @@ export type Product = {
   description?: string;
   gallery: string[];
   bookScreens?: string[];
+  bonusChapterScreens?: string[];
   sku: string;
   preOrderShippingDate?: string;
   features?: {
